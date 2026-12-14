@@ -87,6 +87,36 @@ public sealed class ScreenRecorder : IDisposable
     public TimeSpan Elapsed => _clock.Elapsed;
 
     /// <summary>Recording needs Windows 10 2004+ and a capture-capable GPU.</summary>
+    private static int _warmed;
+
+    /// <summary>
+    /// Loads the GPU, encoder and sound code once in the background (called when the capture
+    /// overlay opens), so the first recording's countdown starts without a wait.
+    /// </summary>
+    public static void WarmUp()
+    {
+        if (Interlocked.Exchange(ref _warmed, 1) != 0 || !IsSupported()) return;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using (var device = D3DInterop.CreateDevice())
+                    D3DInterop.CreateWinRTDevice(device);
+                using (var audio = new AudioCapture(systemOn: true, micOn: false)) { }
+                AudioCapture.MicrophoneAvailable();
+
+                var input = VideoEncodingProperties.CreateUncompressed(MediaEncodingSubtypes.Bgra8, 320, 240);
+                var pcm = AudioEncodingProperties.CreatePcm(AudioCapture.SampleRate, AudioCapture.Channels, 32);
+                pcm.Subtype = MediaEncodingSubtypes.Float;
+                var source = new MediaStreamSource(new VideoStreamDescriptor(input), new AudioStreamDescriptor(pcm));
+                using var stream = new Windows.Storage.Streams.InMemoryRandomAccessStream();
+                var transcoder = new MediaTranscoder { HardwareAccelerationEnabled = true };
+                await transcoder.PrepareMediaStreamSourceTranscodeAsync(source, stream, BuildProfile(320, 240, withAudio: true));
+            }
+            catch (Exception ex) { Logger.Log("Recording warm-up", ex); }
+        });
+    }
+
     public static bool IsSupported()
     {
         try { return GraphicsCaptureSession.IsSupported(); }

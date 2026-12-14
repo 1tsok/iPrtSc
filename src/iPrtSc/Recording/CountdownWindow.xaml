@@ -5,19 +5,29 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" ResizeMode="NoResize" Topmost="True" WindowStartupLocation="Manual"
         FontFamily="Segoe UI Variable, Segoe UI" PreviewKeyDown="OnKeyDown">
-    <!-- Covers the whole monitor (physical pixels, placed in code); only the region is dimmed. -->
+    <!-- Covers the whole monitor (physical pixels, placed in code); only a square behind the dial is dimmed. -->
     <Canvas x:Name="Root">
-        <Rectangle x:Name="Veil" Fill="#73000000"/>
+        <!-- Marks the region (used for layout); left clear so the screen shows as it will record. -->
+        <Rectangle x:Name="Veil" Fill="Transparent"/>
         <Rectangle x:Name="Edge" Stroke="#FFE24B4A" StrokeThickness="2" StrokeDashArray="4 3"/>
-        <TextBlock x:Name="Number" Foreground="White" FontSize="120" FontWeight="SemiBold"
-                   RenderTransformOrigin="0.5,0.5">
-            <TextBlock.RenderTransform>
-                <ScaleTransform x:Name="NumberScale"/>
-            </TextBlock.RenderTransform>
-            <TextBlock.Effect>
-                <DropShadowEffect BlurRadius="16" ShadowDepth="0" Opacity="0.6" Color="Black"/>
-            </TextBlock.Effect>
-        </TextBlock>
+        <!-- The countdown dial: a ring that empties over each second, the digit inside. -->
+        <Grid x:Name="Dial" Opacity="0">
+            <!-- Only the square behind the dial is dimmed, not the whole region. -->
+            <Border x:Name="DialPlate" Background="#B3101012" BorderBrush="#26FFFFFF" BorderThickness="1"/>
+            <Ellipse x:Name="DialBack" Stroke="#30FFFFFF"/>
+            <Ellipse x:Name="DialArc" Stroke="White" StrokeDashCap="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                     RenderTransformOrigin="0.5,0.5">
+                <Ellipse.RenderTransform>
+                    <RotateTransform Angle="-90"/>
+                </Ellipse.RenderTransform>
+            </Ellipse>
+            <TextBlock x:Name="Number" Foreground="White" FontWeight="SemiBold"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                <TextBlock.RenderTransform>
+                    <ScaleTransform x:Name="NumberScale"/>
+                </TextBlock.RenderTransform>
+            </TextBlock>
+        </Grid>
         <Border x:Name="HintPill" Background="#CC202124" BorderBrush="#26FFFFFF" BorderThickness="1"
                 CornerRadius="10" Padding="14,7">
             <TextBlock Text="{x:Static res:Strings.Countdown_Hint}" Foreground="#FFEDEDED" FontSize="13"/>

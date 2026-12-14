@@ -107,13 +107,15 @@
 
         <Style x:Key="AccentBtn" TargetType="Button">
             <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Background" Value="{DynamicResource Accent}"/>
+            <Setter Property="Padding" Value="0,7"/>
             <Setter Property="Foreground" Value="#FFFFFFFF"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{DynamicResource Accent}" CornerRadius="7" Padding="0,7">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -127,6 +129,17 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+
+        <!-- Buttons of the in-window confirm panel. -->
+        <Style x:Key="DangerBtn" TargetType="Button" BasedOn="{StaticResource AccentBtn}">
+            <Setter Property="Background" Value="#FFE24B4A"/>
+            <Setter Property="Padding" Value="12,6"/>
+        </Style>
+        <Style x:Key="QuietBtn" TargetType="Button" BasedOn="{StaticResource AccentBtn}">
+            <Setter Property="Background" Value="#22FFFFFF"/>
+            <Setter Property="Foreground" Value="#FFF1F1F1"/>
+            <Setter Property="Padding" Value="12,6"/>
         </Style>
 
         <Style x:Key="CtxMenu" TargetType="ContextMenu">
@@ -292,6 +305,27 @@
                             </Border>
                         </Popup>
                         <Border Width="1" Height="18" Background="#26FFFFFF" Margin="4,0"/>
+                        <!-- Our own "are you sure?" panel (discard / retake), above the button that asked. -->
+                        <Popup x:Name="ConfirmPopup" Placement="Top" VerticalOffset="-8"
+                               StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                            <Border Background="#F0202124" BorderBrush="#26FFFFFF" BorderThickness="1"
+                                    CornerRadius="10" Padding="12" Margin="10" Width="260">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="20" ShadowDepth="3" Opacity="0.55" Color="Black"/>
+                                </Border.Effect>
+                                <StackPanel>
+                                    <TextBlock x:Name="ConfirmText" Foreground="#FFF1F1F1" FontSize="13" TextWrapping="Wrap"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                                        <Button Style="{StaticResource QuietBtn}" Click="OnConfirmCancel">
+                                            <TextBlock Text="{x:Static res:Strings.Common_Cancel}"/>
+                                        </Button>
+                                        <Button Style="{StaticResource DangerBtn}" Margin="6,0,0,0" Click="OnConfirmOk">
+                                            <TextBlock x:Name="ConfirmOkText"/>
+                                        </Button>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Popup>
                         <Button x:Name="DiscardBtn" Style="{StaticResource Btn}" Foreground="#FF9AA0A6"
                                 ToolTip="{x:Static res:Strings.Trim_Discard}" Click="OnDiscard">
                             <Viewbox Width="18" Height="18"><Canvas Width="24" Height="24">

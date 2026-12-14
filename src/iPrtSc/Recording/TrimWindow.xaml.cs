@@ -19,7 +19,6 @@ namespace iPrtSc.Recording;
 public partial class TrimWindow : Window
 {
     private static readonly TimeSpan MinKeep = TimeSpan.FromMilliseconds(300);
-    private static readonly TimeSpan ConfirmDiscardAfter = TimeSpan.FromSeconds(5);
     private const double Pad = 5;   // half a handle: the timeline starts/ends under the handle centres
 
     private readonly string _source;
@@ -312,18 +311,16 @@ public partial class TrimWindow : Window
         menu.IsOpen = true;
     }
 
-    /// <summary>Drops this take (after a confirm for longer ones) and asks for a new recording.</summary>
+    /// <summary>Drops this take (after a confirm) and asks for a new recording.</summary>
     private void Retake(bool sameArea)
     {
         if (_busy) return;
         if (_playing) SetPlaying(false);
-        if (_duration > ConfirmDiscardAfter &&
-            MessageBox.Show(this, Strings.Trim_RetakeConfirm, "iPrtSc",
-                            MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes) != MessageBoxResult.Yes)
-        {
-            Activate();
-            return;
-        }
+        Confirm(NewBtn, alignRight: false, Strings.Trim_RetakeConfirm, Strings.Trim_Confirm_Retake, () => DoRetake(sameArea));
+    }
+
+    private void DoRetake(bool sameArea)
+    {
         Player.Close();
         TryDelete(_source);
         _done = true;
@@ -396,18 +393,47 @@ public partial class TrimWindow : Window
     {
         if (_busy) return;
         if (_playing) SetPlaying(false);
-        if (_duration > ConfirmDiscardAfter &&
-            MessageBox.Show(this, Strings.Trim_DiscardConfirm, "iPrtSc",
-                            MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
-        {
-            Activate();
-            return;
-        }
+        Confirm(DiscardBtn, alignRight: true, Strings.Trim_DiscardConfirm, Strings.Trim_Confirm_Delete, DoDiscard);
+    }
+
+    private void DoDiscard()
+    {
         Player.Close();
         TryDelete(_source);
         _done = true;
         Discarded?.Invoke();
         Close();
+    }
+
+    // ===== Confirm panel (our own, instead of the system message box) =====
+
+    private Action? _onConfirm;
+
+    /// <summary>Asks "are you sure?" in a small panel above <paramref name="anchor"/>.</summary>
+    private void Confirm(FrameworkElement anchor, bool alignRight, string question, string ok, Action onYes)
+    {
+        GifPopup.IsOpen = false;
+        _onConfirm = onYes;
+        ConfirmText.Text = question;
+        ConfirmOkText.Text = ok;
+        ConfirmPopup.PlacementTarget = anchor;
+        // 260 wide plus a 10 px margin each side (room for the shadow).
+        ConfirmPopup.HorizontalOffset = alignRight ? anchor.ActualWidth - 270 : -10;
+        ConfirmPopup.IsOpen = true;
+    }
+
+    private void OnConfirmOk(object sender, RoutedEventArgs e)
+    {
+        var action = _onConfirm;
+        _onConfirm = null;
+        ConfirmPopup.IsOpen = false;
+        action?.Invoke();
+    }
+
+    private void OnConfirmCancel(object sender, RoutedEventArgs e)
+    {
+        _onConfirm = null;
+        ConfirmPopup.IsOpen = false;
     }
 
     protected override void OnClosed(EventArgs e)
@@ -449,6 +475,14 @@ public partial class TrimWindow : Window
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
         bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
+        if (ConfirmPopup.IsOpen)
+        {
+            // Enter confirms, Esc backs out; other keys do nothing while the question is up.
+            if (e.Key == Key.Enter) OnConfirmOk(this, e);
+            else if (e.Key == Key.Escape) OnConfirmCancel(this, e);
+            e.Handled = true;
+            return;
+        }
         if (GifPopup.IsOpen)
         {
             // Keys belong to the GIF panel while it is open: Esc closes it, Enter saves.

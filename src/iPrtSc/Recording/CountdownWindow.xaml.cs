@@ -5,6 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Shapes;
 using System.Windows.Threading;
 using Anim = System.Windows.Media.Animation;
 using Drawing = System.Drawing;
@@ -12,7 +13,7 @@ using Drawing = System.Drawing;
 namespace iPrtSc.Recording;
 
 /// <summary>
-/// 3-2-1 before recording: a big number over the dimmed region. Esc cancels, Space/Enter
+/// 3-2-1 before recording: a ring dial in the middle of the region, on a small dimmed square. Esc cancels, Space/Enter
 /// starts at once. Gone before the first recorded frame, so it never shows in the video.
 /// </summary>
 public partial class CountdownWindow : Window
@@ -22,14 +23,26 @@ public partial class CountdownWindow : Window
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private int _left;
 
-    public CountdownWindow(Drawing.Rectangle region, Drawing.Rectangle monitor, int seconds)
+    /// <param name="ready">
+    /// Finishes when recording can start. "3" appears only after it (and after this window's first
+    /// frame): the one-off set-up work then never stutters the digits, and "0" is the real start.
+    /// </param>
+    public CountdownWindow(Drawing.Rectangle region, Drawing.Rectangle monitor, int seconds, Task? ready = null)
     {
         InitializeComponent();
         _region = region;
         _monitor = monitor;
         _left = Math.Clamp(seconds, 1, 10);
         _timer.Tick += (_, _) => Step();
-        Loaded += (_, _) => { Layout(); ShowNumber(); _timer.Start(); Activate(); Focus(); };
+        Loaded += (_, _) => { Layout(); Activate(); Focus(); };
+        ContentRendered += async (_, _) =>
+        {
+            try { if (ready != null) await ready; } catch { /* the session reports it */ }
+            await Task.Delay(30);   // let the first frame reach the screen
+            if (_result.Task.IsCompleted) return;   // cancelled or skipped meanwhile
+            ShowNumber();
+            _timer.Start();
+        };
         Closed += (_, _) => { _timer.Stop(); _result.TrySetResult(false); };
     }
 
@@ -60,8 +73,20 @@ public partial class CountdownWindow : Window
         Place(Edge, x - m, y - m, w + 2 * m, h + 2 * m);
         Edge.StrokeThickness = 2 / s;
 
-        // A tiny region gets a smaller number.
-        Number.FontSize = Math.Clamp(Math.Min(w, h) * 0.55, 28, 140);
+        // The dial scales with the region, within limits, and sits in its middle.
+        double d = Math.Clamp(Math.Min(w, h) * 0.28, 52, 104);
+        double t = Math.Max(3, d / 22);
+        double pad = Math.Round(d * 0.2);
+        Dial.Width = Dial.Height = d + 2 * pad;
+        DialPlate.CornerRadius = new CornerRadius(pad * 0.9);
+        DialBack.Margin = DialArc.Margin = new Thickness(pad);
+        DialBack.StrokeThickness = DialArc.StrokeThickness = t;
+        Number.FontSize = d * 0.42;
+        Canvas.SetLeft(Dial, x + w / 2 - Dial.Width / 2);
+        Canvas.SetTop(Dial, y + h / 2 - Dial.Height / 2);
+        // Dash lengths count in stroke thicknesses: one dash the length of the whole ring.
+        _ringLength = Math.PI * (d - t) / t;
+        DialArc.StrokeDashArray = new DoubleCollection { _ringLength, _ringLength + 10 };
 
         HintPill.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         var hs = HintPill.DesiredSize;
@@ -79,22 +104,24 @@ public partial class CountdownWindow : Window
         e.Height = Math.Max(0, h);
     }
 
+    private double _ringLength;
+
     private void ShowNumber()
     {
         Number.Text = _left.ToString();
-        Number.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        double cx = Canvas.GetLeft(Veil) + Veil.Width / 2, cy = Canvas.GetTop(Veil) + Veil.Height / 2;
-        Canvas.SetLeft(Number, cx - Number.DesiredSize.Width / 2);
-        Canvas.SetTop(Number, cy - Number.DesiredSize.Height / 2);
+        if (Dial.Opacity < 1)
+            Dial.BeginAnimation(OpacityProperty, new Anim.DoubleAnimation(1, TimeSpan.FromMilliseconds(150)));
 
-        // Each digit lands with a short pop.
-        var pop = new Anim.DoubleAnimation(1.25, 1, TimeSpan.FromMilliseconds(260))
+        // The ring runs out over the second; the digit lands with a small pop.
+        DialArc.BeginAnimation(Shape.StrokeDashOffsetProperty,
+            new Anim.DoubleAnimation(0, _ringLength, TimeSpan.FromSeconds(1)));
+        var pop = new Anim.DoubleAnimation(1.18, 1, TimeSpan.FromMilliseconds(240))
         {
             EasingFunction = new Anim.CubicEase { EasingMode = Anim.EasingMode.EaseOut }
         };
         NumberScale.BeginAnimation(ScaleTransform.ScaleXProperty, pop);
         NumberScale.BeginAnimation(ScaleTransform.ScaleYProperty, pop);
-        Number.BeginAnimation(OpacityProperty, new Anim.DoubleAnimation(0.3, 1, TimeSpan.FromMilliseconds(200)));
+        Number.BeginAnimation(OpacityProperty, new Anim.DoubleAnimation(0.3, 1, TimeSpan.FromMilliseconds(180)));
     }
 
     private void Step()

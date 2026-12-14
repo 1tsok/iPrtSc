@@ -485,4 +485,28 @@ public static class Strings
 
     /// <summary>{0} × {1} px</summary>
     public static string Trim_Gif_Size => Manager.GetString("Trim_Gif_Size", Culture) ?? "Trim_Gif_Size";
+
+    /// <summary>Delete</summary>
+    public static string Trim_Confirm_Delete => Manager.GetString("Trim_Confirm_Delete", Culture) ?? "Trim_Confirm_Delete";
+
+    /// <summary>Record again</summary>
+    public static string Trim_Confirm_Retake => Manager.GetString("Trim_Confirm_Retake", Culture) ?? "Trim_Confirm_Retake";
+
+    /// <summary>Delete this recording?</summary>
+    public static string Recording_DiscardConfirm => Manager.GetString("Recording_DiscardConfirm", Culture) ?? "Recording_DiscardConfirm";
+
+    /// <summary>Record</summary>
+    public static string Overlay_Rec_Start => Manager.GetString("Overlay_Rec_Start", Culture) ?? "Overlay_Rec_Start";
+
+    /// <summary>Start recording (Enter)</summary>
+    public static string Overlay_Rec_StartTip => Manager.GetString("Overlay_Rec_StartTip", Culture) ?? "Overlay_Rec_StartTip";
+
+    /// <summary>Screen</summary>
+    public static string Overlay_Rec_Screen => Manager.GetString("Overlay_Rec_Screen", Culture) ?? "Overlay_Rec_Screen";
+
+    /// <summary>Whole screen</summary>
+    public static string Overlay_Rec_ScreenTip => Manager.GetString("Overlay_Rec_ScreenTip", Culture) ?? "Overlay_Rec_ScreenTip";
+
+    /// <summary>Set the frame to this shape</summary>
+    public static string Overlay_Rec_RatioTip => Manager.GetString("Overlay_Rec_RatioTip", Culture) ?? "Overlay_Rec_RatioTip";
 }

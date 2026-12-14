@@ -51,14 +51,23 @@ public sealed class RecordingSession
             _region = region;
             _monitor = monitor;
             _temp = Path.Combine(TempFolder, $"rec_{DateTime.Now:yyyyMMdd_HHmmss_fff}.mp4");
-            _audio = new AudioCapture(_settings.RecordSystemAudio, _settings.RecordMicrophone);
-            _recorder = new ScreenRecorder(_temp, _audio);
+            bool sys = _settings.RecordSystemAudio, mic = _settings.RecordMicrophone;
+            string temp = _temp;
 
-            // Set up the device and encoder while the countdown runs, so recording starts on "0".
-            var prepare = _recorder.PrepareAsync(screenRegion);
+            // Set up the GPU, encoder and sound devices off the UI thread: done on the UI thread,
+            // that work (~1-2 s the first time) froze the countdown's digits. The countdown
+            // runs meanwhile, and recording starts on "0" once both are done.
+            bool hasMic = false;
+            var prepare = Task.Run(async () =>
+            {
+                _audio = new AudioCapture(sys, mic);
+                _recorder = new ScreenRecorder(temp, _audio);
+                await _recorder.PrepareAsync(screenRegion);
+                hasMic = AudioCapture.MicrophoneAvailable();
+            });
             if (_settings.RecordCountdownSeconds > 0)
             {
-                bool go = await new CountdownWindow(region, monitor, _settings.RecordCountdownSeconds).RunAsync();
+                bool go = await new CountdownWindow(region, monitor, _settings.RecordCountdownSeconds, prepare).RunAsync();
                 await prepare;
                 if (!go) { Cancel(); return; }
                 // Let the compositor drop the countdown before the first frame.
@@ -66,14 +75,15 @@ public sealed class RecordingSession
             }
             else await prepare;
 
-            _recorder.Start();
+            var recorder = _recorder!;
+            await Task.Run(recorder.Start);   // opening the sound devices can take a moment too
 
             _frame = new RecordingFrame(region);
             _frame.Show();
             _bar = new RecordingBar(region, monitor);
             _bar.StopClicked += () => _ = StopAsync();
             _bar.DiscardClicked += () => _ = DiscardAsync();
-            _bar.SetAudio(_settings.RecordSystemAudio, _settings.RecordMicrophone, AudioCapture.MicrophoneAvailable());
+            _bar.SetAudio(_settings.RecordSystemAudio, _settings.RecordMicrophone, hasMic);
             // Switch sources live, and remember the choice for the next recording.
             _bar.SystemAudioToggled += on =>
             {
@@ -90,7 +100,7 @@ public sealed class RecordingSession
             _bar.Show();
 
             _tick = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
-            _tick.Tick += (_, _) => _bar?.SetElapsed(_recorder.Elapsed);
+            _tick.Tick += (_, _) => _bar?.SetElapsed(recorder.Elapsed);
             _tick.Start();
         }
         catch (Exception ex)

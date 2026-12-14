@@ -526,4 +526,28 @@
   <data name="Trim_Gif_Size" xml:space="preserve">
     <value>{0} × {1} px</value>
   </data>
+  <data name="Trim_Confirm_Delete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="Trim_Confirm_Retake" xml:space="preserve">
+    <value>Réenregistrer</value>
+  </data>
+  <data name="Recording_DiscardConfirm" xml:space="preserve">
+    <value>Supprimer l&apos;enregistrement ?</value>
+  </data>
+  <data name="Overlay_Rec_Start" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="Overlay_Rec_StartTip" xml:space="preserve">
+    <value>Démarrer l&apos;enregistrement (Entrée)</value>
+  </data>
+  <data name="Overlay_Rec_Screen" xml:space="preserve">
+    <value>Écran</value>
+  </data>
+  <data name="Overlay_Rec_ScreenTip" xml:space="preserve">
+    <value>Tout l&apos;écran</value>
+  </data>
+  <data name="Overlay_Rec_RatioTip" xml:space="preserve">
+    <value>Donner ces proportions au cadre</value>
+  </data>
 </root>

@@ -82,6 +82,35 @@
             </Setter>
         </Style>
 
+        <!-- Text chip on the record-mode bar (aspect presets, the Record button). -->
+        <Style x:Key="RecChip" TargetType="Button">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Margin" Value="1"/>
+            <Setter Property="Padding" Value="9,0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#FFF1F1F1"/>
+            <Setter Property="FontFamily" Value="Segoe UI Variable, Segoe UI"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border Background="{TemplateBinding Background}" CornerRadius="6"/>
+                            <Border x:Name="hover" Background="Transparent" CornerRadius="6"/>
+                            <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="hover" Property="Background" Value="#26FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Record: a plain tool icon like the rest; only hovering turns it red. -->
         <Style x:Key="RecordIconBtn" TargetType="Button" BasedOn="{StaticResource ToolBtn}">
             <Style.Triggers>
@@ -250,6 +279,30 @@
 
         <!-- Panels -->
         <Canvas x:Name="UiCanvas">
+            <!-- Record mode (Record hotkey / tray): adjust the frame, pick a shape, then record. -->
+            <Border x:Name="RecPanel" Style="{StaticResource Panel}" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="Rec169" Style="{StaticResource RecChip}" Content="16:9" Click="OnRecPreset" Tag="1.7777778"
+                            ToolTip="{x:Static res:Strings.Overlay_Rec_RatioTip}"/>
+                    <Button x:Name="Rec11" Style="{StaticResource RecChip}" Content="1:1" Click="OnRecPreset" Tag="1"
+                            ToolTip="{x:Static res:Strings.Overlay_Rec_RatioTip}"/>
+                    <Button x:Name="RecScreen" Style="{StaticResource RecChip}" Content="{x:Static res:Strings.Overlay_Rec_Screen}"
+                            Click="OnRecScreen" ToolTip="{x:Static res:Strings.Overlay_Rec_ScreenTip}"/>
+                    <Border Style="{StaticResource VSep}"/>
+                    <Button Style="{StaticResource RecChip}" Background="#FFE24B4A" Foreground="White" Click="OnRecord"
+                            ToolTip="{x:Static res:Strings.Overlay_Rec_StartTip}" Padding="9,0,11,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="8" Height="8" Fill="White" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="{x:Static res:Strings.Overlay_Rec_Start}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolBtn}" ToolTip="{x:Static res:Strings.Common_Cancel}" Click="OnRecCancel">
+                        <Viewbox Width="17" Height="17"><Canvas Width="24" Height="24">
+                            <Path Style="{StaticResource Icon}" Data="M18 6 6 18 M6 6 18 18"/>
+                        </Canvas></Viewbox>
+                    </Button>
+                </StackPanel>
+            </Border>
             <!-- Horizontal tools panel (below the selection) -->
             <Border x:Name="ToolPanel" Style="{StaticResource Panel}" Visibility="Collapsed">
                 <StackPanel Orientation="Horizontal">

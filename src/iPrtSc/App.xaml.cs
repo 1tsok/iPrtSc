@@ -467,6 +467,7 @@ public partial class App : Application
             _overlay.TextCopied += _ =>
                 _tray.ShowBalloonTip(2000, "iPrtSc", Strings.Balloon_TextCopied, Forms.ToolTipIcon.Info);
             _overlay.RecordRequested += StartRecording;
+            Recording.ScreenRecorder.WarmUp();   // once per run, in the background
             _overlay.Closed += (_, _) =>
             {
                 cap.bmp.Dispose();

@@ -8,6 +8,28 @@
         FontFamily="Segoe UI Variable, Segoe UI">
 
     <Window.Resources>
+        <Style x:Key="TextBtn" TargetType="Button">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Foreground" Value="#FFFFFFFF"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="11,0">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="BarBtn" TargetType="Button">
             <Setter Property="Focusable" Value="False"/>
             <Setter Property="Width" Value="30"/>
@@ -51,7 +73,19 @@
             <Border.Effect>
                 <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.5" Color="Black"/>
             </Border.Effect>
-            <StackPanel Orientation="Horizontal">
+            <Grid>
+            <!-- Asked in place of the controls (no extra window that could end up in the video). -->
+            <StackPanel x:Name="AskPanel" Orientation="Horizontal" Visibility="Collapsed" VerticalAlignment="Center">
+                <TextBlock Text="{x:Static res:Strings.Recording_DiscardConfirm}" Foreground="#FFF1F1F1" FontSize="13"
+                           VerticalAlignment="Center" Margin="10,0,12,0"/>
+                <Button Style="{StaticResource TextBtn}" Background="#22FFFFFF" Click="OnAskCancel">
+                    <TextBlock Text="{x:Static res:Strings.Common_Cancel}"/>
+                </Button>
+                <Button Style="{StaticResource TextBtn}" Background="#FFE24B4A" Margin="6,0,2,0" Click="OnAskDiscard">
+                    <TextBlock Text="{x:Static res:Strings.Trim_Confirm_Delete}"/>
+                </Button>
+            </StackPanel>
+            <StackPanel x:Name="Controls" Orientation="Horizontal">
                 <Ellipse x:Name="RecDot" Width="10" Height="10" Fill="#FFE24B4A"
                          Margin="9,0,7,0" VerticalAlignment="Center"/>
                 <TextBlock x:Name="TimeText" Text="00:00" Foreground="#FFF1F1F1" FontSize="13"
@@ -85,6 +119,7 @@
                           Data="M18 6 6 18 M6 6 18 18"/>
                 </Button>
             </StackPanel>
+            </Grid>
         </Border>
     </Grid>
 </Window>

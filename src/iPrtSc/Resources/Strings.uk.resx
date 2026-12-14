@@ -526,4 +526,28 @@
   <data name="Trim_Gif_Size" xml:space="preserve">
     <value>{0} × {1} px</value>
   </data>
+  <data name="Trim_Confirm_Delete" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
+  <data name="Trim_Confirm_Retake" xml:space="preserve">
+    <value>Записати знову</value>
+  </data>
+  <data name="Recording_DiscardConfirm" xml:space="preserve">
+    <value>Видалити запис?</value>
+  </data>
+  <data name="Overlay_Rec_Start" xml:space="preserve">
+    <value>Записати</value>
+  </data>
+  <data name="Overlay_Rec_StartTip" xml:space="preserve">
+    <value>Почати запис (Enter)</value>
+  </data>
+  <data name="Overlay_Rec_Screen" xml:space="preserve">
+    <value>Екран</value>
+  </data>
+  <data name="Overlay_Rec_ScreenTip" xml:space="preserve">
+    <value>Увесь екран</value>
+  </data>
+  <data name="Overlay_Rec_RatioTip" xml:space="preserve">
+    <value>Задати рамці ці пропорції</value>
+  </data>
 </root>

@@ -211,6 +211,7 @@ public partial class OverlayWindow : Window
         _dragging = true;
         _start = p;
         ToolPanel.Visibility = Visibility.Collapsed;
+        RecPanel.Visibility = Visibility.Collapsed;
         foreach (var h in _handles) h.Visibility = Visibility.Collapsed;
         Hit.CaptureMouse();
     }
@@ -364,8 +365,8 @@ public partial class OverlayWindow : Window
             Hit.ReleaseMouseCapture();
             if (_recordOnly)
             {
-                // Straight into the countdown for the region just drawn.
-                if (_sel.Width >= 16 && _sel.Height >= 16) DoRecord();
+                // Keep the frame editable; the bar below starts the recording.
+                if (_sel.Width >= 16 && _sel.Height >= 16) { ShowToolBar(); ShowHandles(); }
                 else
                 {
                     _sel = Rect.Empty;
@@ -463,7 +464,7 @@ public partial class OverlayWindow : Window
         // Esc first dismisses the object-edit handles; a second Esc closes the overlay.
         if (e.Key == Key.Escape) { if (_editTarget != null) SetEditTarget(null); else Close(); e.Handled = true; }
         // In the Grab-text tool, Enter copies the highlighted text instead of the image.
-        else if (e.Key == Key.Enter) { if (_tool == Tool.OcrText) _ = DoCopyText(); else DoCopy(); e.Handled = true; }
+        else if (e.Key == Key.Enter) { if (_recordOnly) DoRecord(); else if (_tool == Tool.OcrText) _ = DoCopyText(); else DoCopy(); e.Handled = true; }
         else if (ctrl && e.Key == Key.C && _tool == Tool.OcrText) { _ = DoCopyText(); e.Handled = true; }
         else if (ctrl && e.Key == Key.S) { DoSave(); e.Handled = true; }
         else if (ctrl && e.Key == Key.Z) { Undo(); e.Handled = true; }

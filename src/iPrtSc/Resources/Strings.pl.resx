@@ -526,4 +526,28 @@
   <data name="Trim_Gif_Size" xml:space="preserve">
     <value>{0} × {1} px</value>
   </data>
+  <data name="Trim_Confirm_Delete" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="Trim_Confirm_Retake" xml:space="preserve">
+    <value>Nagraj ponownie</value>
+  </data>
+  <data name="Recording_DiscardConfirm" xml:space="preserve">
+    <value>Usunąć nagranie?</value>
+  </data>
+  <data name="Overlay_Rec_Start" xml:space="preserve">
+    <value>Nagraj</value>
+  </data>
+  <data name="Overlay_Rec_StartTip" xml:space="preserve">
+    <value>Rozpocznij nagrywanie (Enter)</value>
+  </data>
+  <data name="Overlay_Rec_Screen" xml:space="preserve">
+    <value>Ekran</value>
+  </data>
+  <data name="Overlay_Rec_ScreenTip" xml:space="preserve">
+    <value>Cały ekran</value>
+  </data>
+  <data name="Overlay_Rec_RatioTip" xml:space="preserve">
+    <value>Ustaw te proporcje ramki</value>
+  </data>
 </root>

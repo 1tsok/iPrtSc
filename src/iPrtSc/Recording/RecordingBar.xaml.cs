@@ -117,5 +117,14 @@ public partial class RecordingBar : Window
     }
 
     private void OnStop(object sender, RoutedEventArgs e) => StopClicked?.Invoke();
-    private void OnDiscard(object sender, RoutedEventArgs e) => DiscardClicked?.Invoke();
+    /// <summary>'Delete' asks first, right on the bar; recording goes on meanwhile.</summary>
+    private void OnDiscard(object sender, RoutedEventArgs e) => SetAsking(true);
+    private void OnAskCancel(object sender, RoutedEventArgs e) => SetAsking(false);
+    private void OnAskDiscard(object sender, RoutedEventArgs e) => DiscardClicked?.Invoke();
+
+    private void SetAsking(bool on)
+    {
+        AskPanel.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        Controls.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
+    }
 }
