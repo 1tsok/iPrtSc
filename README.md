@@ -85,14 +85,15 @@ Download the latest `iPrtSc-Setup-x.y.z.exe` from [Releases](https://github.com/
 - **Fully on device** - PP-OCRv5 models on ONNX Runtime, nothing leaves the machine.
 
 ### Screen Recording
-- **Record any region** - press **Record** on the capture tool bar, or use the optional Record hotkey to go straight to picking a region.
-- **3-2-1 countdown** over the region before recording starts; `Esc` cancels, `Space` starts at once.
+- **Record any region** - press **Record** on the capture tool bar or pick **Record video** in the tray: adjust the frame with its handles or the **16:9**, **1:1** and **Screen** presets, then press **Record** (or `Enter`).
+- **Quick video** - the optional hotkey, like quick copy: select an area, release the mouse, and the countdown starts at once.
+- **3-2-1 countdown** - a small ring in the middle of the region (the region itself stays clear); `Esc` cancels, `Space` starts at once.
 - **Sound** - what the computer plays and, optionally, the microphone, mixed into the video. The microphone is only opened when you switch it on.
 - **Clean video** - the recording outline and controls are never captured; the cursor is.
 - **Small files** - H.264 on the GPU's hardware encoder; a still screen costs almost nothing yet keeps its full length.
-- **Trim right away** - after Stop the video plays in place with a timeline: drag the handles, then copy the file, save it, or discard it.
+- **Trim right away** - after Stop the video opens in its own window (resizable, fitted to the screen) with a timeline: drag the handles, then copy the file, save it, or delete it (always asked first).
 - **Retake** - **New** records the same area again (`N`) or lets you pick another one.
-- **GIF** - save the trimmed clip as a looping GIF, tuned for screen content (only changed areas are stored).
+- **GIF** - the **GIF** button saves the trimmed clip as a looping GIF: pick small, medium or high quality and 12 or 24 frames per second. Tuned for screen content (only changed areas are stored).
 - Recordings go to `Videos\iPrtSc` unless you choose another folder, and show up in History.
 
 ### Output
@@ -120,7 +121,7 @@ Download the latest `iPrtSc-Setup-x.y.z.exe` from [Releases](https://github.com/
 | _unset_ | Quick copy - select and copy, no editing |
 | _unset_ | Copy the monitor under the cursor |
 | _unset_ | Open the History flyout |
-| _unset_ | Record a region (press again to stop) |
+| _unset_ | Quick video - select and record, no frame editing (press again to stop) |
 
 **While recording**
 
@@ -137,7 +138,8 @@ Download the latest `iPrtSc-Setup-x.y.z.exe` from [Releases](https://github.com/
 | `Enter` | Copy the video file |
 | `Ctrl+S` | Save |
 | `N` | Record the same area again |
-| `Esc` | Discard |
+| `Ctrl+G` | GIF options |
+| `Esc` | Delete (asks first) |
 
 **During a capture**
 
@@ -184,7 +186,8 @@ Settings live in `%AppData%\iPrtSc\settings.json` and are editable from the in-a
 - `QuickCopyHotkeyKey` / `QuickCopyHotkeyModifiers` - optional hotkey for a capture that goes straight to the clipboard; leave the key empty for none.
 - `FullScreenHotkeyKey` / `FullScreenHotkeyModifiers` - optional hotkey that copies the monitor under the cursor; leave the key empty for none.
 - `HistoryHotkeyKey` / `HistoryHotkeyModifiers` - optional hotkey that opens the History flyout; leave the key empty for none.
-- `RecordHotkeyKey` / `RecordHotkeyModifiers` - optional hotkey that starts a screen recording (and stops it); leave the key empty for none.
+- `RecordHotkeyKey` / `RecordHotkeyModifiers` - optional quick video hotkey: select an area and recording starts at once (press again to stop); leave the key empty for none.
+- `GifQuality` / `GifFps` - last GIF choice: 0 small, 1 medium, 2 high; 12 or 24 frames per second.
 - `VideoFolder` - where recordings are saved; empty for `Videos\iPrtSc`.
 - `RecordSystemAudio` / `RecordMicrophone` - record the computer's sound and/or the microphone.
 

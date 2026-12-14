@@ -2,8 +2,9 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:res="clr-namespace:iPrtSc.Resources"
-        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        ShowInTaskbar="False" ResizeMode="NoResize" Topmost="True" WindowStartupLocation="Manual"
+        Icon="pack://application:,,,/Assets/app.ico" Background="#FF161618"
+        ResizeMode="CanResize" MinWidth="560" MinHeight="300" WindowStartupLocation="Manual" Opacity="0"
+        SizeToContent="WidthAndHeight" UseLayoutRounding="True"
         FontFamily="Segoe UI Variable, Segoe UI" PreviewKeyDown="OnKeyDown">
 
     <Window.Resources>
@@ -202,20 +203,21 @@
         </Style>
     </Window.Resources>
 
-    <!-- Covers the recorded monitor (physical pixels, placed in code), like the capture overlay:
-         the video plays where the region was, the controls sit where the tool bar would. -->
-    <Canvas x:Name="Root">
-        <Rectangle x:Name="Dim" Fill="#9B000000"/>
-        <MediaElement x:Name="Player" LoadedBehavior="Manual" UnloadedBehavior="Close"
-                      ScrubbingEnabled="True" Stretch="Fill" IsMuted="True"
-                      MediaOpened="OnMediaOpened" MediaEnded="OnMediaEnded"/>
-        <Rectangle x:Name="Outline" Stroke="{DynamicResource Accent}" StrokeThickness="1.5"/>
+    <!-- An ordinary window (title bar, taskbar button, resizable), so it is never mistaken for
+         a recording in progress: the video fits the window, the controls sit below it. -->
+    <Grid x:Name="Root">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border x:Name="VideoHost" Background="Black" Margin="10,10,10,0" CornerRadius="6" ClipToBounds="True">
+            <MediaElement x:Name="Player" LoadedBehavior="Manual" UnloadedBehavior="Close"
+                          ScrubbingEnabled="True" Stretch="Uniform" IsMuted="True"
+                          MediaOpened="OnMediaOpened" MediaEnded="OnMediaEnded"/>
+        </Border>
 
-        <Border x:Name="Panel" Background="#F0202124" BorderBrush="#26FFFFFF" BorderThickness="1"
-                CornerRadius="11" Padding="6">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.5" Color="Black"/>
-            </Border.Effect>
+        <Border x:Name="Panel" Grid.Row="1" Background="#FF202124" BorderBrush="#26FFFFFF" BorderThickness="1"
+                CornerRadius="11" Padding="6" Margin="10" SizeChanged="OnPanelSizeChanged">
             <StackPanel>
                 <DockPanel>
                     <Button x:Name="PlayBtn" DockPanel.Dock="Left" Style="{StaticResource Btn}"
@@ -308,14 +310,16 @@
                         <!-- Our own "are you sure?" panel (discard / retake), above the button that asked. -->
                         <Popup x:Name="ConfirmPopup" Placement="Top" VerticalOffset="-8"
                                StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
-                            <Border Background="#F0202124" BorderBrush="#26FFFFFF" BorderThickness="1"
-                                    CornerRadius="10" Padding="12" Margin="10" Width="260">
+                            <!-- Solid (not see-through) so the text never mixes with the video behind. -->
+                            <Border Background="#FF2A2A2E" BorderBrush="#33FFFFFF" BorderThickness="1"
+                                    CornerRadius="10" Padding="14,12,12,12" Margin="10" Width="260">
                                 <Border.Effect>
                                     <DropShadowEffect BlurRadius="20" ShadowDepth="3" Opacity="0.55" Color="Black"/>
                                 </Border.Effect>
                                 <StackPanel>
-                                    <TextBlock x:Name="ConfirmText" Foreground="#FFF1F1F1" FontSize="13" TextWrapping="Wrap"/>
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                                    <TextBlock x:Name="ConfirmTitle" Foreground="White" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="ConfirmText" Foreground="#FFA1A1A8" FontSize="12.5" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
                                         <Button Style="{StaticResource QuietBtn}" Click="OnConfirmCancel">
                                             <TextBlock Text="{x:Static res:Strings.Common_Cancel}"/>
                                         </Button>
@@ -336,5 +340,5 @@
                 </DockPanel>
             </StackPanel>
         </Border>
-    </Canvas>
+    </Grid>
 </Window>

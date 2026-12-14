@@ -29,7 +29,8 @@ public partial class OverlayWindow : Window
 
     // Quick copy: no toolbar at all, the region lands on the clipboard on mouse release.
     private readonly bool _quickCopy;
-    private readonly bool _recordOnly;
+    private bool _recordOnly;   // also turned on when Record is picked from the tool bar
+    private readonly bool _quickRecord;
 
     // Live clips, mutated in place: allocating a fresh geometry per mouse move churns
     // the GC during a drag for no reason.
@@ -63,10 +64,13 @@ public partial class OverlayWindow : Window
     /// and closes the overlay, so the editing panels never appear.
     /// </param>
     /// <param name="recordOnly">
-    /// Record mode (the Record hotkey): releasing the mouse over a region starts recording it.
+    /// Record mode (tray, tool bar): the frame stays editable, with a bar of presets and Record.
+    /// </param>
+    /// <param name="quickRecord">
+    /// Quick video (the Record hotkey), like quick copy: releasing the mouse starts the countdown.
     /// </param>
     public OverlayWindow(Drawing.Bitmap full, BitmapSource src, Drawing.Rectangle bounds, AppSettings settings,
-                         bool quickCopy = false, bool recordOnly = false)
+                         bool quickCopy = false, bool recordOnly = false, bool quickRecord = false)
     {
         InitializeComponent();
         _bounds = bounds;
@@ -74,6 +78,7 @@ public partial class OverlayWindow : Window
         _src = src;
         _quickCopy = quickCopy;
         _recordOnly = recordOnly;
+        _quickRecord = quickRecord;
         _colorHex = ValidColor(settings.LastColor, _colorHex);
         BaseImage.Source = src;
         ClearImage.Source = src;
@@ -365,8 +370,12 @@ public partial class OverlayWindow : Window
             Hit.ReleaseMouseCapture();
             if (_recordOnly)
             {
-                // Keep the frame editable; the bar below starts the recording.
-                if (_sel.Width >= 16 && _sel.Height >= 16) { ShowToolBar(); ShowHandles(); }
+                // Quick video starts at once; otherwise the frame stays editable and the bar starts it.
+                if (_sel.Width >= 16 && _sel.Height >= 16)
+                {
+                    if (_quickRecord) DoRecord();
+                    else { ShowToolBar(); ShowHandles(); }
+                }
                 else
                 {
                     _sel = Rect.Empty;

@@ -405,9 +405,6 @@ public static class Strings
     /// <summary>Discard recording (Esc)</summary>
     public static string Trim_Discard => Manager.GetString("Trim_Discard", Culture) ?? "Trim_Discard";
 
-    /// <summary>Discard this recording? It can&apos;t be recovered.</summary>
-    public static string Trim_DiscardConfirm => Manager.GetString("Trim_DiscardConfirm", Culture) ?? "Trim_DiscardConfirm";
-
     /// <summary>Saving… {0}%</summary>
     public static string Trim_Saving => Manager.GetString("Trim_Saving", Culture) ?? "Trim_Saving";
 
@@ -429,9 +426,6 @@ public static class Strings
     /// <summary>Choose another area…</summary>
     public static string Trim_RetakeOther => Manager.GetString("Trim_RetakeOther", Culture) ?? "Trim_RetakeOther";
 
-    /// <summary>Discard this take and record again?</summary>
-    public static string Trim_RetakeConfirm => Manager.GetString("Trim_RetakeConfirm", Culture) ?? "Trim_RetakeConfirm";
-
     /// <summary>Record video</summary>
     public static string Tray_Menu_Record => Manager.GetString("Tray_Menu_Record", Culture) ?? "Tray_Menu_Record";
 
@@ -449,12 +443,6 @@ public static class Strings
 
     /// <summary>GIF animation</summary>
     public static string Trim_SaveDialog_Gif => Manager.GetString("Trim_SaveDialog_Gif", Culture) ?? "Trim_SaveDialog_Gif";
-
-    /// <summary>Record video</summary>
-    public static string Settings_Hotkey_Record => Manager.GetString("Settings_Hotkey_Record", Culture) ?? "Settings_Hotkey_Record";
-
-    /// <summary>Select an area and recording starts after a 3-2-1 countdown. Press again to stop.</summary>
-    public static string Settings_Hotkey_RecordHelp => Manager.GetString("Settings_Hotkey_RecordHelp", Culture) ?? "Settings_Hotkey_RecordHelp";
 
     /// <summary>Video folder</summary>
     public static string Settings_Saving_VideoFolder => Manager.GetString("Settings_Saving_VideoFolder", Culture) ?? "Settings_Saving_VideoFolder";
@@ -509,4 +497,28 @@ public static class Strings
 
     /// <summary>Set the frame to this shape</summary>
     public static string Overlay_Rec_RatioTip => Manager.GetString("Overlay_Rec_RatioTip", Culture) ?? "Overlay_Rec_RatioTip";
+
+    /// <summary>iPrtSc — recording {0}</summary>
+    public static string Trim_WindowTitle => Manager.GetString("Trim_WindowTitle", Culture) ?? "Trim_WindowTitle";
+
+    /// <summary>Quick video</summary>
+    public static string Settings_Hotkey_Record => Manager.GetString("Settings_Hotkey_Record", Culture) ?? "Settings_Hotkey_Record";
+
+    /// <summary>Select an area and release the mouse - the 3-2-1 countdown starts at once, no frame editing. Press again to stop.</summary>
+    public static string Settings_Hotkey_RecordHelp => Manager.GetString("Settings_Hotkey_RecordHelp", Culture) ?? "Settings_Hotkey_RecordHelp";
+
+    /// <summary>Quick video</summary>
+    public static string Tray_Menu_QuickVideo => Manager.GetString("Tray_Menu_QuickVideo", Culture) ?? "Tray_Menu_QuickVideo";
+
+    /// <summary>Delete this recording?</summary>
+    public static string Trim_DiscardTitle => Manager.GetString("Trim_DiscardTitle", Culture) ?? "Trim_DiscardTitle";
+
+    /// <summary>It can&apos;t be restored.</summary>
+    public static string Trim_DiscardText => Manager.GetString("Trim_DiscardText", Culture) ?? "Trim_DiscardText";
+
+    /// <summary>Record again?</summary>
+    public static string Trim_RetakeTitle => Manager.GetString("Trim_RetakeTitle", Culture) ?? "Trim_RetakeTitle";
+
+    /// <summary>This take will be deleted.</summary>
+    public static string Trim_RetakeText => Manager.GetString("Trim_RetakeText", Culture) ?? "Trim_RetakeText";
 }

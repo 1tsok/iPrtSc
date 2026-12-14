@@ -47,6 +47,7 @@ public partial class TrimWindow : Window
         _monitor = monitor;
         _settings = settings;
         _duration = _end = knownDuration;
+        Title = string.Format(Strings.Trim_WindowTitle, knownDuration.ToString(knownDuration.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss"));
         try
         {
             if (new BrushConverter().ConvertFromString(settings.AccentColor) is Brush b) Resources["Accent"] = b;
@@ -68,46 +69,51 @@ public partial class TrimWindow : Window
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
+        // Dark title bar to match the rest of the window.
         var hwnd = new WindowInteropHelper(this).Handle;
-        NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST,
-            _monitor.Left, _monitor.Top, _monitor.Width, _monitor.Height, NativeMethods.SWP_SHOWWINDOW);
+        int on = 1;
+        NativeMethods.DwmSetWindowAttribute(hwnd, NativeMethods.DWMWA_USE_IMMERSIVE_DARK_MODE, ref on, sizeof(int));
     }
 
     // ===== Layout =====
 
+    /// <summary>
+    /// First size: the video at 1:1, or smaller to fit 80% of the recorded monitor's work area;
+    /// the window is centred on that monitor. After that the video simply fills the window.
+    /// </summary>
     private void Layout()
     {
         double s = VisualTreeHelper.GetDpi(this).DpiScaleX;
-        double x = (_region.Left - _monitor.Left) / s, y = (_region.Top - _monitor.Top) / s;
-        double w = _region.Width / s, h = _region.Height / s;
+        var work = WorkAreaOf(_monitor);
+        double ww = work.Width / s, wh = work.Height / s;
+        double vw = _region.Width / s, vh = _region.Height / s;
+        double k = Math.Min(1, Math.Min(ww * 0.8 / vw, (wh * 0.8 - 150) / vh));
+        VideoHost.Width = Math.Max(540, vw * k);
+        VideoHost.Height = Math.Max(160, vh * k);
 
-        Place(Dim, 0, 0, ActualWidth, ActualHeight);
-        Place(Player, x, y, w, h);
-        Place(Outline, x - 1, y - 1, w + 2, h + 2);
-
-        double pw = Math.Clamp(w, 380, Math.Min(720, ActualWidth - 16));
-        Panel.Width = pw;
-        // Panel width minus padding, border, play button and the track's own margins.
-        Track.Width = Math.Max(100, pw - 12 - 2 - 30 - 12);
-        Panel.Measure(new Size(pw, double.PositiveInfinity));
-        double ph = Panel.DesiredSize.Height;
-
-        const double gap = 10;
-        double py = y + h + gap;                                  // below, like the tool bar
-        if (py + ph > ActualHeight - 8) py = y - ph - gap;        // above
-        if (py < 8) py = y + h - ph - gap;                         // inside, bottom edge
-        Canvas.SetLeft(Panel, Math.Clamp(x + w / 2 - pw / 2, 8, Math.Max(8, ActualWidth - pw - 8)));
-        Canvas.SetTop(Panel, Math.Max(8, py));
-
-        LayoutTrack();
+        // Once the window has taken that size, let the video follow the window instead.
+        ContentRendered += (_, _) =>
+        {
+            SizeToContent = SizeToContent.Manual;
+            VideoHost.Width = VideoHost.Height = double.NaN;
+            Left = work.Left / s + (ww - ActualWidth) / 2;
+            Top = work.Top / s + (wh - ActualHeight) / 2;
+            Opacity = 1;   // hidden until placed, so it doesn't jump
+        };
     }
 
-    private static void Place(FrameworkElement e, double x, double y, double w, double h)
+    private static Drawing.Rectangle WorkAreaOf(Drawing.Rectangle monitor)
     {
-        Canvas.SetLeft(e, x);
-        Canvas.SetTop(e, y);
-        e.Width = Math.Max(0, w);
-        e.Height = Math.Max(0, h);
+        var screen = System.Windows.Forms.Screen.FromRectangle(monitor);
+        return screen.WorkingArea;
+    }
+
+    /// <summary>The timeline stretches with the window.</summary>
+    private void OnPanelSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        // Panel width minus padding, border, play button and the track's own margins.
+        Track.Width = Math.Max(100, Panel.ActualWidth - 12 - 2 - 30 - 12);
+        LayoutTrack();
     }
 
     private double XOf(TimeSpan t) =>
@@ -316,7 +322,7 @@ public partial class TrimWindow : Window
     {
         if (_busy) return;
         if (_playing) SetPlaying(false);
-        Confirm(NewBtn, alignRight: false, Strings.Trim_RetakeConfirm, Strings.Trim_Confirm_Retake, () => DoRetake(sameArea));
+        Confirm(NewBtn, alignRight: false, Strings.Trim_RetakeTitle, Strings.Trim_RetakeText, Strings.Trim_Confirm_Retake, () => DoRetake(sameArea));
     }
 
     private void DoRetake(bool sameArea)
@@ -393,7 +399,7 @@ public partial class TrimWindow : Window
     {
         if (_busy) return;
         if (_playing) SetPlaying(false);
-        Confirm(DiscardBtn, alignRight: true, Strings.Trim_DiscardConfirm, Strings.Trim_Confirm_Delete, DoDiscard);
+        Confirm(DiscardBtn, alignRight: true, Strings.Trim_DiscardTitle, Strings.Trim_DiscardText, Strings.Trim_Confirm_Delete, DoDiscard);
     }
 
     private void DoDiscard()
@@ -410,11 +416,12 @@ public partial class TrimWindow : Window
     private Action? _onConfirm;
 
     /// <summary>Asks "are you sure?" in a small panel above <paramref name="anchor"/>.</summary>
-    private void Confirm(FrameworkElement anchor, bool alignRight, string question, string ok, Action onYes)
+    private void Confirm(FrameworkElement anchor, bool alignRight, string title, string text, string ok, Action onYes)
     {
         GifPopup.IsOpen = false;
         _onConfirm = onYes;
-        ConfirmText.Text = question;
+        ConfirmTitle.Text = title;
+        ConfirmText.Text = text;
         ConfirmOkText.Text = ok;
         ConfirmPopup.PlacementTarget = anchor;
         // 260 wide plus a 10 px margin each side (room for the shadow).

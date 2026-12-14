@@ -445,9 +445,6 @@
   <data name="Trim_Discard" xml:space="preserve">
     <value>Aufnahme verwerfen (Esc)</value>
   </data>
-  <data name="Trim_DiscardConfirm" xml:space="preserve">
-    <value>Diese Aufnahme verwerfen? Sie lässt sich nicht wiederherstellen.</value>
-  </data>
   <data name="Trim_Saving" xml:space="preserve">
     <value>Speichern… {0} %</value>
   </data>
@@ -469,9 +466,6 @@
   <data name="Trim_RetakeOther" xml:space="preserve">
     <value>Anderen Bereich wählen…</value>
   </data>
-  <data name="Trim_RetakeConfirm" xml:space="preserve">
-    <value>Diese Aufnahme verwerfen und neu aufnehmen?</value>
-  </data>
   <data name="Tray_Menu_Record" xml:space="preserve">
     <value>Video aufnehmen</value>
   </data>
@@ -489,12 +483,6 @@
   </data>
   <data name="Trim_SaveDialog_Gif" xml:space="preserve">
     <value>GIF-Animation</value>
-  </data>
-  <data name="Settings_Hotkey_Record" xml:space="preserve">
-    <value>Video aufnehmen</value>
-  </data>
-  <data name="Settings_Hotkey_RecordHelp" xml:space="preserve">
-    <value>Bereich auswählen, die Aufnahme startet nach einem 3-2-1-Countdown. Erneut drücken zum Beenden.</value>
   </data>
   <data name="Settings_Saving_VideoFolder" xml:space="preserve">
     <value>Videoordner</value>
@@ -549,5 +537,29 @@
   </data>
   <data name="Overlay_Rec_RatioTip" xml:space="preserve">
     <value>Rahmen auf dieses Format setzen</value>
+  </data>
+  <data name="Trim_WindowTitle" xml:space="preserve">
+    <value>iPrtSc — Aufnahme {0}</value>
+  </data>
+  <data name="Settings_Hotkey_Record" xml:space="preserve">
+    <value>Schnelles Video</value>
+  </data>
+  <data name="Settings_Hotkey_RecordHelp" xml:space="preserve">
+    <value>Bereich wählen und Maustaste loslassen - der 3-2-1-Countdown startet sofort, ohne Rahmenbearbeitung. Erneut drücken zum Stoppen.</value>
+  </data>
+  <data name="Tray_Menu_QuickVideo" xml:space="preserve">
+    <value>Schnelles Video</value>
+  </data>
+  <data name="Trim_DiscardTitle" xml:space="preserve">
+    <value>Aufnahme löschen?</value>
+  </data>
+  <data name="Trim_DiscardText" xml:space="preserve">
+    <value>Sie lässt sich nicht wiederherstellen.</value>
+  </data>
+  <data name="Trim_RetakeTitle" xml:space="preserve">
+    <value>Neu aufnehmen?</value>
+  </data>
+  <data name="Trim_RetakeText" xml:space="preserve">
+    <value>Diese Aufnahme wird gelöscht.</value>
   </data>
 </root>

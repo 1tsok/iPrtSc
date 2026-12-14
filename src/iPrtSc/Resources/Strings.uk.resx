@@ -445,9 +445,6 @@
   <data name="Trim_Discard" xml:space="preserve">
     <value>Видалити запис (Esc)</value>
   </data>
-  <data name="Trim_DiscardConfirm" xml:space="preserve">
-    <value>Видалити цей запис? Відновити його не вийде.</value>
-  </data>
   <data name="Trim_Saving" xml:space="preserve">
     <value>Збереження… {0}%</value>
   </data>
@@ -469,9 +466,6 @@
   <data name="Trim_RetakeOther" xml:space="preserve">
     <value>Вибрати іншу…</value>
   </data>
-  <data name="Trim_RetakeConfirm" xml:space="preserve">
-    <value>Видалити цей дубль і записати знову?</value>
-  </data>
   <data name="Tray_Menu_Record" xml:space="preserve">
     <value>Записати відео</value>
   </data>
@@ -489,12 +483,6 @@
   </data>
   <data name="Trim_SaveDialog_Gif" xml:space="preserve">
     <value>GIF-анімація</value>
-  </data>
-  <data name="Settings_Hotkey_Record" xml:space="preserve">
-    <value>Запис відео</value>
-  </data>
-  <data name="Settings_Hotkey_RecordHelp" xml:space="preserve">
-    <value>Виділіть область, і запис почнеться після відліку 3-2-1. Натисніть ще раз, щоб зупинити.</value>
   </data>
   <data name="Settings_Saving_VideoFolder" xml:space="preserve">
     <value>Тека для відео</value>
@@ -549,5 +537,29 @@
   </data>
   <data name="Overlay_Rec_RatioTip" xml:space="preserve">
     <value>Задати рамці ці пропорції</value>
+  </data>
+  <data name="Trim_WindowTitle" xml:space="preserve">
+    <value>iPrtSc — запис {0}</value>
+  </data>
+  <data name="Settings_Hotkey_Record" xml:space="preserve">
+    <value>Швидке відео</value>
+  </data>
+  <data name="Settings_Hotkey_RecordHelp" xml:space="preserve">
+    <value>Виділіть область і відпустіть кнопку миші - одразу почнеться відлік 3-2-1, без редагування рамки. Натисніть ще раз, щоб зупинити.</value>
+  </data>
+  <data name="Tray_Menu_QuickVideo" xml:space="preserve">
+    <value>Швидке відео</value>
+  </data>
+  <data name="Trim_DiscardTitle" xml:space="preserve">
+    <value>Видалити запис?</value>
+  </data>
+  <data name="Trim_DiscardText" xml:space="preserve">
+    <value>Відновити його не вийде.</value>
+  </data>
+  <data name="Trim_RetakeTitle" xml:space="preserve">
+    <value>Записати знову?</value>
+  </data>
+  <data name="Trim_RetakeText" xml:space="preserve">
+    <value>Цей дубль буде видалено.</value>
   </data>
 </root>

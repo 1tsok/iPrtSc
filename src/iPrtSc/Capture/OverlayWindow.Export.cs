@@ -90,7 +90,21 @@ public partial class OverlayWindow
     private void OnCopy(object sender, RoutedEventArgs e) => DoCopy();
     private void OnSave(object sender, RoutedEventArgs e) => DoSave();
     private void OnCancel(object sender, RoutedEventArgs e) => Close();
-    private void OnRecord(object sender, RoutedEventArgs e) => DoRecord();
+    /// <summary>
+    /// From the screenshot tool bar: switch to record mode on the same frame (presets bar, handles)
+    /// so it can still be adjusted. From the record bar: start.
+    /// </summary>
+    private void OnRecord(object sender, RoutedEventArgs e)
+    {
+        if (_recordOnly) { DoRecord(); return; }
+        if (_tool != Tool.Select) SelectTool(Tool.Select, ToolSelect);
+        ClearAnnotations();   // drawings belong to the screenshot; the video shows the live screen
+        HideFlyouts();
+        _recordOnly = true;
+        ToolPanel.Visibility = Visibility.Collapsed;
+        ShowToolBar();
+        ShowHandles();
+    }
 
     /// <summary>
     /// Hands the selected region (physical screen pixels) over for video recording and

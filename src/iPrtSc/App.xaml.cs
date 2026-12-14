@@ -122,7 +122,7 @@ public partial class App : Application
     private void OnRecordHotkeyPressed()
     {
         Logger.Log("Record hotkey pressed.");
-        BeginCapture(record: true);
+        BeginCapture(record: true, quickRecord: true);   // "quick video", like quick copy
     }
 
     private void OnHotkeyPressed()
@@ -188,7 +188,11 @@ public partial class App : Application
         if (_recording != null)
             menu.AddItem(Strings.Tray_Menu_StopRecording, _settings.RecordHotkeyDisplay, () => _ = _recording?.StopAsync());
         else if (Recording.ScreenRecorder.IsSupported())
-            menu.AddItem(Strings.Tray_Menu_Record, _settings.RecordHotkeyDisplay, () => BeginCapture(record: true));
+        {
+            menu.AddItem(Strings.Tray_Menu_Record, "", () => BeginCapture(record: true));
+            if (!string.IsNullOrWhiteSpace(_settings.RecordHotkeyKey))
+                menu.AddItem(Strings.Tray_Menu_QuickVideo, _settings.RecordHotkeyDisplay, () => BeginCapture(record: true, quickRecord: true));
+        }
         if (_settings.HistoryRetentionDays > 0)
             menu.AddItem(Strings.Tray_Menu_History, _settings.HistoryHotkeyDisplay, ShowHistoryFlyout);
         menu.AddItem(Strings.Tray_Menu_Settings, "", OpenSettings);
@@ -440,7 +444,7 @@ public partial class App : Application
         await session.StartAsync(region);
     }
 
-    private void BeginCapture(bool quickCopy = false, bool record = false)
+    private void BeginCapture(bool quickCopy = false, bool record = false, bool quickRecord = false)
     {
         // While recording, the capture hotkey (or a tray click) stops and saves instead.
         if (_recording != null)
@@ -461,7 +465,7 @@ public partial class App : Application
             var cap = ScreenCapture.CaptureVirtualScreen();
             Logger.Log($"Captured {cap.bounds.Width}x{cap.bounds.Height} at ({cap.bounds.Left},{cap.bounds.Top}).");
 
-            _overlay = new OverlayWindow(cap.bmp, cap.src, cap.bounds, _settings, quickCopy, record);
+            _overlay = new OverlayWindow(cap.bmp, cap.src, cap.bounds, _settings, quickCopy, record, quickRecord);
             _overlay.Saved += path =>
                 _tray.ShowBalloonTip(2500, "iPrtSc", string.Format(Strings.Balloon_Saved, path), Forms.ToolTipIcon.Info);
             _overlay.TextCopied += _ =>

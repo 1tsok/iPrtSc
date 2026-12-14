@@ -445,9 +445,6 @@
   <data name="Trim_Discard" xml:space="preserve">
     <value>Descartar grabación (Esc)</value>
   </data>
-  <data name="Trim_DiscardConfirm" xml:space="preserve">
-    <value>¿Descartar esta grabación? No se podrá recuperar.</value>
-  </data>
   <data name="Trim_Saving" xml:space="preserve">
     <value>Guardando… {0} %</value>
   </data>
@@ -469,9 +466,6 @@
   <data name="Trim_RetakeOther" xml:space="preserve">
     <value>Elegir otra área…</value>
   </data>
-  <data name="Trim_RetakeConfirm" xml:space="preserve">
-    <value>¿Descartar esta toma y grabar de nuevo?</value>
-  </data>
   <data name="Tray_Menu_Record" xml:space="preserve">
     <value>Grabar vídeo</value>
   </data>
@@ -489,12 +483,6 @@
   </data>
   <data name="Trim_SaveDialog_Gif" xml:space="preserve">
     <value>Animación GIF</value>
-  </data>
-  <data name="Settings_Hotkey_Record" xml:space="preserve">
-    <value>Grabar vídeo</value>
-  </data>
-  <data name="Settings_Hotkey_RecordHelp" xml:space="preserve">
-    <value>Selecciona un área y la grabación empieza tras una cuenta 3-2-1. Pulsa de nuevo para detenerla.</value>
   </data>
   <data name="Settings_Saving_VideoFolder" xml:space="preserve">
     <value>Carpeta de vídeos</value>
@@ -549,5 +537,29 @@
   </data>
   <data name="Overlay_Rec_RatioTip" xml:space="preserve">
     <value>Ajustar el marco a esta proporción</value>
+  </data>
+  <data name="Trim_WindowTitle" xml:space="preserve">
+    <value>iPrtSc — grabación {0}</value>
+  </data>
+  <data name="Settings_Hotkey_Record" xml:space="preserve">
+    <value>Vídeo rápido</value>
+  </data>
+  <data name="Settings_Hotkey_RecordHelp" xml:space="preserve">
+    <value>Selecciona un área y suelta el ratón: la cuenta 3-2-1 empieza al instante, sin editar el marco. Pulsa otra vez para detener.</value>
+  </data>
+  <data name="Tray_Menu_QuickVideo" xml:space="preserve">
+    <value>Vídeo rápido</value>
+  </data>
+  <data name="Trim_DiscardTitle" xml:space="preserve">
+    <value>¿Eliminar la grabación?</value>
+  </data>
+  <data name="Trim_DiscardText" xml:space="preserve">
+    <value>No se podrá recuperar.</value>
+  </data>
+  <data name="Trim_RetakeTitle" xml:space="preserve">
+    <value>¿Grabar de nuevo?</value>
+  </data>
+  <data name="Trim_RetakeText" xml:space="preserve">
+    <value>Esta toma se eliminará.</value>
   </data>
 </root>

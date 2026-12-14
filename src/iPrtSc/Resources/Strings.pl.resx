@@ -445,9 +445,6 @@
   <data name="Trim_Discard" xml:space="preserve">
     <value>Usuń nagranie (Esc)</value>
   </data>
-  <data name="Trim_DiscardConfirm" xml:space="preserve">
-    <value>Usunąć to nagranie? Nie da się go odzyskać.</value>
-  </data>
   <data name="Trim_Saving" xml:space="preserve">
     <value>Zapisywanie… {0}%</value>
   </data>
@@ -469,9 +466,6 @@
   <data name="Trim_RetakeOther" xml:space="preserve">
     <value>Wybierz inny obszar…</value>
   </data>
-  <data name="Trim_RetakeConfirm" xml:space="preserve">
-    <value>Usunąć to ujęcie i nagrać ponownie?</value>
-  </data>
   <data name="Tray_Menu_Record" xml:space="preserve">
     <value>Nagraj wideo</value>
   </data>
@@ -489,12 +483,6 @@
   </data>
   <data name="Trim_SaveDialog_Gif" xml:space="preserve">
     <value>Animacja GIF</value>
-  </data>
-  <data name="Settings_Hotkey_Record" xml:space="preserve">
-    <value>Nagrywanie wideo</value>
-  </data>
-  <data name="Settings_Hotkey_RecordHelp" xml:space="preserve">
-    <value>Zaznacz obszar, a nagrywanie zacznie się po odliczaniu 3-2-1. Naciśnij ponownie, aby zatrzymać.</value>
   </data>
   <data name="Settings_Saving_VideoFolder" xml:space="preserve">
     <value>Folder wideo</value>
@@ -549,5 +537,29 @@
   </data>
   <data name="Overlay_Rec_RatioTip" xml:space="preserve">
     <value>Ustaw te proporcje ramki</value>
+  </data>
+  <data name="Trim_WindowTitle" xml:space="preserve">
+    <value>iPrtSc — nagranie {0}</value>
+  </data>
+  <data name="Settings_Hotkey_Record" xml:space="preserve">
+    <value>Szybkie wideo</value>
+  </data>
+  <data name="Settings_Hotkey_RecordHelp" xml:space="preserve">
+    <value>Zaznacz obszar i puść przycisk myszy - odliczanie 3-2-1 rusza od razu, bez edycji ramki. Naciśnij ponownie, aby zatrzymać.</value>
+  </data>
+  <data name="Tray_Menu_QuickVideo" xml:space="preserve">
+    <value>Szybkie wideo</value>
+  </data>
+  <data name="Trim_DiscardTitle" xml:space="preserve">
+    <value>Usunąć nagranie?</value>
+  </data>
+  <data name="Trim_DiscardText" xml:space="preserve">
+    <value>Nie da się go przywrócić.</value>
+  </data>
+  <data name="Trim_RetakeTitle" xml:space="preserve">
+    <value>Nagrać ponownie?</value>
+  </data>
+  <data name="Trim_RetakeText" xml:space="preserve">
+    <value>To ujęcie zostanie usunięte.</value>
   </data>
 </root>
