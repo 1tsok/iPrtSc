@@ -77,7 +77,7 @@ public class AppSettings
     /// <summary>Modifiers for the Record hotkey; same format as <see cref="HotkeyModifiers"/>.</summary>
     public string RecordHotkeyModifiers { get; set; } = "None";
 
-    /// <summary>GIF size step: 0 small (480 px), 1 medium (720 px), 2 high (960 px).</summary>
+    /// <summary>GIF size step: 0 small (480 px), 1 medium (720 px), 2 high (full recording size).</summary>
     public int GifQuality { get; set; } = 1;
 
     /// <summary>GIF frame rate: 12 or 24.</summary>

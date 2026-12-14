@@ -16,8 +16,11 @@ namespace iPrtSc.Recording;
 /// </summary>
 internal static class GifExport
 {
-    /// <summary>Longest side, in pixels, for each quality step (0 = small, 1 = medium, 2 = high).</summary>
-    public static readonly int[] QualitySides = { 480, 720, 960 };
+    /// <summary>
+    /// Longest side, in pixels, for each quality step (0 = small, 1 = medium, 2 = high). High keeps
+    /// the recording's own size: any non-integer downscale softens thin UI text.
+    /// </summary>
+    public static readonly int[] QualitySides = { 480, 720, int.MaxValue };
 
     /// <summary>The GIF's picture size for a video of <paramref name="w"/> x <paramref name="h"/> (never upscaled).</summary>
     public static (int w, int h) OutputSize(int w, int h, int maxSide)
@@ -286,17 +289,58 @@ internal static class GifExport
         /// </summary>
         private const int Tolerance = 10;
 
-        private static bool Changed(int a, int b) =>
-            Math.Abs(((a >> 16) & 0xFF) - ((b >> 16) & 0xFF)) > Tolerance ||
-            Math.Abs(((a >> 8) & 0xFF) - ((b >> 8) & 0xFF)) > Tolerance ||
-            Math.Abs((a & 0xFF) - (b & 0xFF)) > Tolerance;
+        /// <summary>
+        /// Smaller difference still worth fixing, averaged over a pixel's 3x3 neighbourhood.
+        /// Tolerance alone leaves its size behind (a menu over a similar colour, the end of a
+        /// fade: faint ghosts). Codec noise differs from pixel to pixel and averages out; such
+        /// leftovers are whole patches shifted the same way, and stay.
+        /// </summary>
+        private const int Fine = 3;
 
-        /// <summary>True when <paramref name="frame"/> visibly differs from what the GIF shows.</summary>
+        /// <summary>How many checks a moving pixel stays open to <see cref="Fine"/> fixes.</summary>
+        private const byte SettleChecks = 12;
+
+        /// <summary>Per pixel: checks left during which a small difference is still fixed.</summary>
+        private byte[]? _settling;
+
+        private static bool Changed(int a, int b, int tolerance) =>
+            Math.Abs(((a >> 16) & 0xFF) - ((b >> 16) & 0xFF)) > tolerance ||
+            Math.Abs(((a >> 8) & 0xFF) - ((b >> 8) & 0xFF)) > tolerance ||
+            Math.Abs((a & 0xFF) - (b & 0xFF)) > tolerance;
+
+        /// <summary>True when the GIF is off from <paramref name="frame"/> around pixel <paramref name="i"/> by more than <see cref="Fine"/> on average.</summary>
+        private bool Residue(int[] frame, int i)
+        {
+            int px = i % _w, py = i / _w, r = 0, g = 0, b = 0, n = 0;
+            for (int y = Math.Max(0, py - 1); y <= Math.Min(_h - 1, py + 1); y++)
+                for (int x = Math.Max(0, px - 1); x <= Math.Min(_w - 1, px + 1); x++)
+                {
+                    int a = frame[y * _w + x], c = _canvas![y * _w + x];
+                    r += ((a >> 16) & 0xFF) - ((c >> 16) & 0xFF);
+                    g += ((a >> 8) & 0xFF) - ((c >> 8) & 0xFF);
+                    b += (a & 0xFF) - (c & 0xFF);
+                    n++;
+                }
+            int limit = Fine * n;
+            return Math.Abs(r) > limit || Math.Abs(g) > limit || Math.Abs(b) > limit;
+        }
+
+        private bool Changed(int[] frame, int i) =>
+            Changed(frame[i], _canvas![i], Tolerance) ||
+            (_settling![i] > 0 && Residue(frame, i));
+
+        /// <summary>
+        /// True when <paramref name="frame"/> visibly differs from what the GIF shows, or a pixel
+        /// that has just moved has not caught up yet. When nothing needs writing, the settling
+        /// pixels use up one check, so codec noise on a still screen is never chased for long.
+        /// </summary>
         public bool Differs(int[] frame)
         {
             if (_canvas == null) return true;
             for (int i = 0; i < frame.Length; i++)
-                if (Changed(frame[i], _canvas[i])) return true;
+                if (Changed(frame, i)) return true;
+            for (int i = 0; i < _settling!.Length; i++)
+                if (_settling[i] > 0) _settling[i]--;
             return false;
         }
 
@@ -314,7 +358,7 @@ internal static class GifExport
                     int row = y * _w;
                     for (int x = 0; x < _w; x++)
                     {
-                        if (!Changed(frame[row + x], previous[row + x])) continue;
+                        if (!Changed(frame, row + x)) continue;
                         if (x < x0) x0 = x;
                         if (x > x1) x1 = x;
                         if (y < y0) y0 = y;
@@ -326,17 +370,39 @@ internal static class GifExport
             _rx = x0; _ry = y0; _rw = x1 - x0 + 1; _rh = y1 - y0 + 1;
             _hasTransparency = previous != null;
 
-            // Pixels to encode: changed ones only; the rest become transparent (old picture shows).
+            // Pixels to encode: inside the changed rectangle, every pixel off by more than Fine on
+            // average (see Residue),
+            // so a menu that opens or closes is drawn whole, including colours close to what
+            // was under it (with Tolerance alone those stayed behind as ghosts). The rest become
+            // transparent (old picture shows). A pixel past the coarse tolerance (a real change)
+            // keeps settling for a few more checks, which finishes fades.
+            _settling ??= new byte[_w * _h];
             var colors = new List<int>(_rw * _rh);
             var mask = new bool[_rw * _rh];
             for (int y = 0; y < _rh; y++)
                 for (int x = 0; x < _rw; x++)
                 {
                     int i = (_ry + y) * _w + _rx + x;
-                    if (previous != null && !Changed(frame[i], previous[i])) continue;
+                    if (previous != null)
+                    {
+                        bool moved = Changed(frame[i], previous[i], Tolerance);
+                        bool settle = !moved && Residue(frame, i);
+                        if (moved) _settling[i] = SettleChecks;
+                        else if (_settling[i] > 0) _settling[i]--;
+                        if (!moved && !settle) continue;
+                    }
                     mask[y * _rw + x] = true;
                     colors.Add(frame[i]);
                 }
+            // Pixels outside the rectangle wait one check too, as in Differs.
+            if (previous != null)
+                for (int y = 0; y < _h; y++)
+                    for (int x = 0; x < _w; x++)
+                        if (x < _rx || x >= _rx + _rw || y < _ry || y >= _ry + _rh)
+                        {
+                            int i = y * _w + x;
+                            if (_settling[i] > 0) _settling[i]--;
+                        }
 
             var (palette, map) = Quantizer.Build(colors, _hasTransparency ? 255 : 256);
             int offset = _hasTransparency ? 1 : 0;

@@ -93,7 +93,7 @@ Download the latest `iPrtSc-Setup-x.y.z.exe` from [Releases](https://github.com/
 - **Small files** - H.264 on the GPU's hardware encoder; a still screen costs almost nothing yet keeps its full length.
 - **Trim right away** - after Stop the video opens in its own window (resizable, fitted to the screen) with a timeline: drag the handles, then copy the file, save it, or delete it (always asked first).
 - **Retake** - **New** records the same area again (`N`) or lets you pick another one.
-- **GIF** - the **GIF** button saves the trimmed clip as a looping GIF: pick small, medium or high quality and 12 or 24 frames per second. Tuned for screen content (only changed areas are stored).
+- **GIF** - the **GIF** button saves the trimmed clip as a looping GIF: pick small (480 px), medium (720 px) or high (the recording's full size) and 12 or 24 frames per second. Tuned for screen content (only changed areas are stored).
 - Recordings go to `Videos\iPrtSc` unless you choose another folder, and show up in History.
 
 ### Output
@@ -187,7 +187,7 @@ Settings live in `%AppData%\iPrtSc\settings.json` and are editable from the in-a
 - `FullScreenHotkeyKey` / `FullScreenHotkeyModifiers` - optional hotkey that copies the monitor under the cursor; leave the key empty for none.
 - `HistoryHotkeyKey` / `HistoryHotkeyModifiers` - optional hotkey that opens the History flyout; leave the key empty for none.
 - `RecordHotkeyKey` / `RecordHotkeyModifiers` - optional quick video hotkey: select an area and recording starts at once (press again to stop); leave the key empty for none.
-- `GifQuality` / `GifFps` - last GIF choice: 0 small, 1 medium, 2 high; 12 or 24 frames per second.
+- `GifQuality` / `GifFps` - last GIF choice: 0 small (480 px), 1 medium (720 px), 2 high (full size); 12 or 24 frames per second.
 - `VideoFolder` - where recordings are saved; empty for `Videos\iPrtSc`.
 - `RecordSystemAudio` / `RecordMicrophone` - record the computer's sound and/or the microphone.
 
