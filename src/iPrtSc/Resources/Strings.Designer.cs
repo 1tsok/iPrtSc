@@ -402,7 +402,7 @@ public static class Strings
     /// <summary>Save (Ctrl+S)</summary>
     public static string Trim_Save => Manager.GetString("Trim_Save", Culture) ?? "Trim_Save";
 
-    /// <summary>Discard recording (Esc)</summary>
+    /// <summary>Delete recording (Esc)</summary>
     public static string Trim_Discard => Manager.GetString("Trim_Discard", Culture) ?? "Trim_Discard";
 
     /// <summary>Saving… {0}%</summary>
@@ -443,9 +443,6 @@ public static class Strings
 
     /// <summary>GIF animation</summary>
     public static string Trim_SaveDialog_Gif => Manager.GetString("Trim_SaveDialog_Gif", Culture) ?? "Trim_SaveDialog_Gif";
-
-    /// <summary>Video folder</summary>
-    public static string Settings_Saving_VideoFolder => Manager.GetString("Settings_Saving_VideoFolder", Culture) ?? "Settings_Saving_VideoFolder";
 
     /// <summary>Choose video folder</summary>
     public static string Settings_Saving_VideoFolderDialogTitle => Manager.GetString("Settings_Saving_VideoFolderDialogTitle", Culture) ?? "Settings_Saving_VideoFolderDialogTitle";
@@ -521,4 +518,19 @@ public static class Strings
 
     /// <summary>This take will be deleted.</summary>
     public static string Trim_RetakeText => Manager.GetString("Trim_RetakeText", Culture) ?? "Trim_RetakeText";
+
+    /// <summary>History folder</summary>
+    public static string History_FolderHistory => Manager.GetString("History_FolderHistory", Culture) ?? "History_FolderHistory";
+
+    /// <summary>Videos folder</summary>
+    public static string History_FolderVideos => Manager.GetString("History_FolderVideos", Culture) ?? "History_FolderVideos";
+
+    /// <summary>Reset all to defaults</summary>
+    public static string Settings_Hotkeys_Reset => Manager.GetString("Settings_Hotkeys_Reset", Culture) ?? "Settings_Hotkeys_Reset";
+
+    /// <summary>Screenshots</summary>
+    public static string Settings_Saving_Screenshots => Manager.GetString("Settings_Saving_Screenshots", Culture) ?? "Settings_Saving_Screenshots";
+
+    /// <summary>Videos</summary>
+    public static string Settings_Saving_Videos => Manager.GetString("Settings_Saving_Videos", Culture) ?? "Settings_Saving_Videos";
 }

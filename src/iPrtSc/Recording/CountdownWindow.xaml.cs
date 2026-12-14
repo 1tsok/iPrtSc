@@ -37,7 +37,11 @@ public partial class CountdownWindow : Window
         Loaded += (_, _) => { Layout(); Activate(); Focus(); };
         ContentRendered += async (_, _) =>
         {
+            // Still setting up: spin the ring on the plate meanwhile, so the wait reads as "loading".
+            bool spun = ready is { IsCompleted: false };
+            if (spun) StartSpinner();
             try { if (ready != null) await ready; } catch { /* the session reports it */ }
+            if (spun) StopSpinner();
             await Task.Delay(30);   // let the first frame reach the screen
             if (_result.Task.IsCompleted) return;   // cancelled or skipped meanwhile
             ShowNumber();
@@ -105,6 +109,23 @@ public partial class CountdownWindow : Window
     }
 
     private double _ringLength;
+
+    /// <summary>A quarter of the ring turning round, with no digit, while recording gets ready.</summary>
+    private void StartSpinner()
+    {
+        Number.Text = "";
+        DialArc.StrokeDashArray = new DoubleCollection { _ringLength * 0.25, _ringLength };
+        Dial.BeginAnimation(OpacityProperty, new Anim.DoubleAnimation(1, TimeSpan.FromMilliseconds(150)));
+        ArcTurn.BeginAnimation(RotateTransform.AngleProperty,
+            new Anim.DoubleAnimation(-90, 270, TimeSpan.FromSeconds(0.9)) { RepeatBehavior = Anim.RepeatBehavior.Forever });
+    }
+
+    private void StopSpinner()
+    {
+        ArcTurn.BeginAnimation(RotateTransform.AngleProperty, null);
+        ArcTurn.Angle = -90;
+        DialArc.StrokeDashArray = new DoubleCollection { _ringLength, _ringLength + 10 };
+    }
 
     private void ShowNumber()
     {

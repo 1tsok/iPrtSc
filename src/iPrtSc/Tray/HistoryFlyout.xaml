@@ -128,8 +128,13 @@
                            FontSize="13" Margin="6,8,6,12" Visibility="Collapsed"/>
                 <TextBlock x:Name="ClickHint" Foreground="{StaticResource Fg2}" FontSize="11" Margin="6,6,6,8"
                            TextWrapping="Wrap" Text="{x:Static res:Strings.History_ClickHint}"/>
-                <Button Style="{StaticResource FolderBtn}" Content="{x:Static res:Strings.History_OpenFolder}"
-                        Click="OnOpenFolder" Margin="5,0,5,4"/>
+                <!-- History (stills) and the videos' own folder, side by side. -->
+                <UniformGrid Rows="1" Margin="5,0,5,4">
+                    <Button Style="{StaticResource FolderBtn}" Content="{x:Static res:Strings.History_FolderHistory}"
+                            Click="OnOpenFolder" Margin="0,0,3,0"/>
+                    <Button Style="{StaticResource FolderBtn}" Content="{x:Static res:Strings.History_FolderVideos}"
+                            Click="OnOpenVideoFolder" Margin="3,0,0,0"/>
+                </UniformGrid>
             </StackPanel>
         </Border>
     </Grid>

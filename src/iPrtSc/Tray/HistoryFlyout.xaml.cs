@@ -202,16 +202,22 @@ public partial class HistoryFlyout : Window
             try { DragMove(); } catch { /* mouse already released — ignore */ }
     }
 
-    private void OnOpenFolder(object sender, RoutedEventArgs e)
+    /// <summary>Where recordings are saved (set by the app; the settings' video folder).</summary>
+    public string VideoFolder { get; init; } = SaveService.DefaultVideoFolderPath;
+
+    private void OnOpenFolder(object sender, RoutedEventArgs e) => OpenFolder(HistoryService.HistoryFolder);
+    private void OnOpenVideoFolder(object sender, RoutedEventArgs e) => OpenFolder(VideoFolder);
+
+    private void OpenFolder(string folder)
     {
         try
         {
-            Directory.CreateDirectory(HistoryService.HistoryFolder);
+            Directory.CreateDirectory(folder);
             // Pass the path as an argument rather than ShellExecuting the folder directly:
             // the latter can race the shell namespace on a just-created folder.
-            System.Diagnostics.Process.Start("explorer.exe", $"\"{HistoryService.HistoryFolder}\"");
+            System.Diagnostics.Process.Start("explorer.exe", $"\"{folder}\"");
         }
-        catch (Exception ex) { Logger.Log("HistoryFlyout.OnOpenFolder", ex); }
+        catch (Exception ex) { Logger.Log("HistoryFlyout.OpenFolder", ex); }
         DismissUnlessPinned();
     }
 

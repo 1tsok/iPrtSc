@@ -484,9 +484,6 @@
   <data name="Trim_SaveDialog_Gif" xml:space="preserve">
     <value>GIF-анімація</value>
   </data>
-  <data name="Settings_Saving_VideoFolder" xml:space="preserve">
-    <value>Тека для відео</value>
-  </data>
   <data name="Settings_Saving_VideoFolderDialogTitle" xml:space="preserve">
     <value>Виберіть теку для відео</value>
   </data>
@@ -561,5 +558,20 @@
   </data>
   <data name="Trim_RetakeText" xml:space="preserve">
     <value>Цей дубль буде видалено.</value>
+  </data>
+  <data name="History_FolderHistory" xml:space="preserve">
+    <value>Тека історії</value>
+  </data>
+  <data name="History_FolderVideos" xml:space="preserve">
+    <value>Тека відео</value>
+  </data>
+  <data name="Settings_Hotkeys_Reset" xml:space="preserve">
+    <value>Скинути всі до стандартних</value>
+  </data>
+  <data name="Settings_Saving_Screenshots" xml:space="preserve">
+    <value>Знімки</value>
+  </data>
+  <data name="Settings_Saving_Videos" xml:space="preserve">
+    <value>Відео</value>
   </data>
 </root>

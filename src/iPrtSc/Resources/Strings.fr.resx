@@ -484,9 +484,6 @@
   <data name="Trim_SaveDialog_Gif" xml:space="preserve">
     <value>Animation GIF</value>
   </data>
-  <data name="Settings_Saving_VideoFolder" xml:space="preserve">
-    <value>Dossier des vidéos</value>
-  </data>
   <data name="Settings_Saving_VideoFolderDialogTitle" xml:space="preserve">
     <value>Choisir le dossier des vidéos</value>
   </data>
@@ -561,5 +558,20 @@
   </data>
   <data name="Trim_RetakeText" xml:space="preserve">
     <value>Cette prise sera supprimée.</value>
+  </data>
+  <data name="History_FolderHistory" xml:space="preserve">
+    <value>Dossier historique</value>
+  </data>
+  <data name="History_FolderVideos" xml:space="preserve">
+    <value>Dossier vidéos</value>
+  </data>
+  <data name="Settings_Hotkeys_Reset" xml:space="preserve">
+    <value>Tout réinitialiser</value>
+  </data>
+  <data name="Settings_Saving_Screenshots" xml:space="preserve">
+    <value>Captures</value>
+  </data>
+  <data name="Settings_Saving_Videos" xml:space="preserve">
+    <value>Vidéos</value>
   </data>
 </root>

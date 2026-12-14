@@ -443,7 +443,7 @@
     <value>Save (Ctrl+S)</value>
   </data>
   <data name="Trim_Discard" xml:space="preserve">
-    <value>Discard recording (Esc)</value>
+    <value>Delete recording (Esc)</value>
   </data>
   <data name="Trim_Saving" xml:space="preserve">
     <value>Saving… {0}%</value>
@@ -483,9 +483,6 @@
   </data>
   <data name="Trim_SaveDialog_Gif" xml:space="preserve">
     <value>GIF animation</value>
-  </data>
-  <data name="Settings_Saving_VideoFolder" xml:space="preserve">
-    <value>Video folder</value>
   </data>
   <data name="Settings_Saving_VideoFolderDialogTitle" xml:space="preserve">
     <value>Choose video folder</value>
@@ -561,5 +558,20 @@
   </data>
   <data name="Trim_RetakeText" xml:space="preserve">
     <value>This take will be deleted.</value>
+  </data>
+  <data name="History_FolderHistory" xml:space="preserve">
+    <value>History folder</value>
+  </data>
+  <data name="History_FolderVideos" xml:space="preserve">
+    <value>Videos folder</value>
+  </data>
+  <data name="Settings_Hotkeys_Reset" xml:space="preserve">
+    <value>Reset all to defaults</value>
+  </data>
+  <data name="Settings_Saving_Screenshots" xml:space="preserve">
+    <value>Screenshots</value>
+  </data>
+  <data name="Settings_Saving_Videos" xml:space="preserve">
+    <value>Videos</value>
   </data>
 </root>

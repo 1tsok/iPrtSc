@@ -218,6 +218,22 @@ public partial class SettingsWindow : Window
 
     /// <summary>The History hotkey only does anything while History is on, so disable its field
     /// (and let it explain itself) whenever retention is set to Off.</summary>
+    /// <summary>Every hotkey back to its default (only Capture has one; the rest are unset).</summary>
+    private void OnResetHotkeys(object sender, RoutedEventArgs e)
+    {
+        var d = new AppSettings();
+        _hkKey = d.HotkeyKey; _hkMods = d.HotkeyModifiers;
+        _histKey = d.HistoryHotkeyKey; _histMods = d.HistoryHotkeyModifiers;
+        _quickKey = d.QuickCopyHotkeyKey; _quickMods = d.QuickCopyHotkeyModifiers;
+        _fullKey = d.FullScreenHotkeyKey; _fullMods = d.FullScreenHotkeyModifiers;
+        _recKey = d.RecordHotkeyKey; _recMods = d.RecordHotkeyModifiers;
+        ShowHotkey(HotkeyButton, _hkKey, _hkMods);
+        ShowHotkey(QuickCopyHotkeyButton, _quickKey, _quickMods);
+        ShowHotkey(FullScreenHotkeyButton, _fullKey, _fullMods);
+        ShowHotkey(RecordHotkeyButton, _recKey, _recMods);
+        UpdateHistoryHotkeyEnabled();
+    }
+
     private void OnRetentionChanged(object sender, RoutedEventArgs e) => UpdateHistoryHotkeyEnabled();
 
     private void UpdateHistoryHotkeyEnabled()

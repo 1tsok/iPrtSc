@@ -211,7 +211,7 @@ public partial class App : Application
         {
             _historyFlyout?.Close();
             var files = HistoryService.Recent(12);
-            var fly = new HistoryFlyout(files, _settings.AccentColor);
+            var fly = new HistoryFlyout(files, _settings.AccentColor) { VideoFolder = SaveService.DefaultVideoFolder(_settings) };
             fly.Closed += (_, _) => { if (ReferenceEquals(_historyFlyout, fly)) _historyFlyout = null; };
             _historyFlyout = fly;
             fly.ShowAtCursor();

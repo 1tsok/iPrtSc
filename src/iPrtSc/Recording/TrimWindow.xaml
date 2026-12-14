@@ -333,7 +333,7 @@
                         <Button x:Name="DiscardBtn" Style="{StaticResource Btn}" Foreground="#FF9AA0A6"
                                 ToolTip="{x:Static res:Strings.Trim_Discard}" Click="OnDiscard">
                             <Viewbox Width="18" Height="18"><Canvas Width="24" Height="24">
-                                <Path Style="{StaticResource Icon}" Data="M18 6 6 18 M6 6 18 18"/>
+                                <Path Style="{StaticResource Icon}" Data="M3 6h18 M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6 M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2 M10 11v6 M14 11v6"/>
                             </Canvas></Viewbox>
                         </Button>
                     </StackPanel>
