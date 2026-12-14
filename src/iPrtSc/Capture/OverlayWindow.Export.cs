@@ -11,6 +11,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Anim = System.Windows.Media.Animation;
+using Drawing = System.Drawing;
 
 namespace iPrtSc;
 
@@ -89,6 +90,21 @@ public partial class OverlayWindow
     private void OnCopy(object sender, RoutedEventArgs e) => DoCopy();
     private void OnSave(object sender, RoutedEventArgs e) => DoSave();
     private void OnCancel(object sender, RoutedEventArgs e) => Close();
+    private void OnRecord(object sender, RoutedEventArgs e) => DoRecord();
+
+    /// <summary>
+    /// Hands the selected region (physical screen pixels) over for video recording and
+    /// closes the overlay: the frozen shot must be gone before the first live frame.
+    /// Annotations are not part of a recording.
+    /// </summary>
+    private void DoRecord()
+    {
+        if (_sel.Width < 1 || _sel.Height < 1) return;
+        var px = SelectionRectPx();
+        var region = new Drawing.Rectangle(_bounds.Left + px.X, _bounds.Top + px.Y, px.Width, px.Height);
+        Close();
+        RecordRequested?.Invoke(region);
+    }
 
     /// <summary>
     /// Quick copy: the region goes to the clipboard and History, a "Copied" flash confirms it

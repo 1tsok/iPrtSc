@@ -371,4 +371,67 @@ public static class Strings
 
     /// <summary>Buy me a coffee ☕</summary>
     public static string About_Coffee => Manager.GetString("About_Coffee", Culture) ?? "About_Coffee";
+
+    /// <summary>Record video</summary>
+    public static string Overlay_Tool_Record => Manager.GetString("Overlay_Tool_Record", Culture) ?? "Overlay_Tool_Record";
+
+    /// <summary>Stop and save</summary>
+    public static string Recording_Stop => Manager.GetString("Recording_Stop", Culture) ?? "Recording_Stop";
+
+    /// <summary>Discard</summary>
+    public static string Recording_Discard => Manager.GetString("Recording_Discard", Culture) ?? "Recording_Discard";
+
+    /// <summary>Video saved: {0}</summary>
+    public static string Balloon_VideoSaved => Manager.GetString("Balloon_VideoSaved", Culture) ?? "Balloon_VideoSaved";
+
+    /// <summary>Couldn&apos;t record the screen. Details are in the log.</summary>
+    public static string Balloon_RecordFailed => Manager.GetString("Balloon_RecordFailed", Culture) ?? "Balloon_RecordFailed";
+
+    /// <summary>Esc: cancel · Space: start now</summary>
+    public static string Countdown_Hint => Manager.GetString("Countdown_Hint", Culture) ?? "Countdown_Hint";
+
+    /// <summary>Play (Space)</summary>
+    public static string Trim_Play => Manager.GetString("Trim_Play", Culture) ?? "Trim_Play";
+
+    /// <summary>Pause (Space)</summary>
+    public static string Trim_Pause => Manager.GetString("Trim_Pause", Culture) ?? "Trim_Pause";
+
+    /// <summary>Copy video (Enter)</summary>
+    public static string Trim_Copy => Manager.GetString("Trim_Copy", Culture) ?? "Trim_Copy";
+
+    /// <summary>Save (Ctrl+S)</summary>
+    public static string Trim_Save => Manager.GetString("Trim_Save", Culture) ?? "Trim_Save";
+
+    /// <summary>Discard recording (Esc)</summary>
+    public static string Trim_Discard => Manager.GetString("Trim_Discard", Culture) ?? "Trim_Discard";
+
+    /// <summary>Discard this recording? It can&apos;t be recovered.</summary>
+    public static string Trim_DiscardConfirm => Manager.GetString("Trim_DiscardConfirm", Culture) ?? "Trim_DiscardConfirm";
+
+    /// <summary>Saving… {0}%</summary>
+    public static string Trim_Saving => Manager.GetString("Trim_Saving", Culture) ?? "Trim_Saving";
+
+    /// <summary>MP4 video</summary>
+    public static string Trim_SaveDialog_Video => Manager.GetString("Trim_SaveDialog_Video", Culture) ?? "Trim_SaveDialog_Video";
+
+    /// <summary>Video copied. Also saved: {0}</summary>
+    public static string Balloon_VideoCopied => Manager.GetString("Balloon_VideoCopied", Culture) ?? "Balloon_VideoCopied";
+
+    /// <summary>Record</summary>
+    public static string Overlay_RecordLabel => Manager.GetString("Overlay_RecordLabel", Culture) ?? "Overlay_RecordLabel";
+
+    /// <summary>New</summary>
+    public static string Trim_New => Manager.GetString("Trim_New", Culture) ?? "Trim_New";
+
+    /// <summary>Record again</summary>
+    public static string Trim_New_Tip => Manager.GetString("Trim_New_Tip", Culture) ?? "Trim_New_Tip";
+
+    /// <summary>Same area</summary>
+    public static string Trim_RetakeSame => Manager.GetString("Trim_RetakeSame", Culture) ?? "Trim_RetakeSame";
+
+    /// <summary>Choose another area…</summary>
+    public static string Trim_RetakeOther => Manager.GetString("Trim_RetakeOther", Culture) ?? "Trim_RetakeOther";
+
+    /// <summary>Discard this take and record again?</summary>
+    public static string Trim_RetakeConfirm => Manager.GetString("Trim_RetakeConfirm", Culture) ?? "Trim_RetakeConfirm";
 }

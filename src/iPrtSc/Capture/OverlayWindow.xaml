@@ -82,6 +82,34 @@
             </Setter>
         </Style>
 
+        <!-- "● Record" at the head of the tool bar: labelled, faint red wash. -->
+        <Style x:Key="RecordPill" TargetType="Button">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Margin" Value="1"/>
+            <Setter Property="Background" Value="#2EE24B4A"/>
+            <Setter Property="Foreground" Value="#FFFFB4B3"/>
+            <Setter Property="FontFamily" Value="Segoe UI Variable, Segoe UI"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="9,0,10,0">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#4DE24B4A"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#73E24B4A"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Right-click context menu -->
         <Style x:Key="CtxMenu" TargetType="ContextMenu">
             <Setter Property="OverridesDefaultStyle" Value="True"/>
@@ -244,6 +272,17 @@
             <!-- Horizontal tools panel (below the selection) -->
             <Border x:Name="ToolPanel" Style="{StaticResource Panel}" Visibility="Collapsed">
                 <StackPanel Orientation="Horizontal">
+                    <!-- Video recording leads the bar, labelled and tinted red: it is a different
+                         mode, not one more drawing tool. Hidden when the system can't capture. -->
+                    <StackPanel x:Name="RecordGroup" Orientation="Horizontal">
+                        <Button x:Name="RecordBtn" Style="{StaticResource RecordPill}" ToolTip="{x:Static res:Strings.Overlay_Tool_Record}" Click="OnRecord">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" Fill="#FFE24B4A" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{x:Static res:Strings.Overlay_RecordLabel}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Border Style="{StaticResource VSep}"/>
+                    </StackPanel>
                     <ToggleButton x:Name="ToolSelect" Style="{StaticResource ToolToggle}" Tag="Select" ToolTip="{x:Static res:Strings.Overlay_Tool_Select}" Click="OnToolClick">
                         <Viewbox Width="19" Height="19"><Canvas Width="24" Height="24">
                             <Path Style="{StaticResource Icon}" Data="M6 2v14a2 2 0 0 0 2 2h14 M18 22V8a2 2 0 0 0-2-2H2"/>

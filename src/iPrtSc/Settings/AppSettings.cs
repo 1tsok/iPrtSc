@@ -59,6 +59,9 @@ public class AppSettings
     /// this many days. 0 => history disabled (no archiving, no submenu). Allowed: 0/1/3/7.</summary>
     public int HistoryRetentionDays { get; set; } = 7;
 
+    /// <summary>Seconds of 3-2-1 countdown before a screen recording starts; 0 => start at once.</summary>
+    public int RecordCountdownSeconds { get; set; } = 3;
+
     /// <summary>True when iPrtSc turned off Windows' "Print Screen opens Snipping Tool" shortcut
     /// to claim the Print Screen hotkey, so it owes a restore when that hotkey is released.</summary>
     public bool RestoreSnippingToolWhenReleased { get; set; } = false;
@@ -110,6 +113,7 @@ public class AppSettings
         AccentColor = AccentColor,
         LastColor = LastColor,
         HistoryRetentionDays = HistoryRetentionDays,
+        RecordCountdownSeconds = RecordCountdownSeconds,
         RestoreSnippingToolWhenReleased = RestoreSnippingToolWhenReleased,
         LastUpdateCheckUtc = LastUpdateCheckUtc,
         LatestVersionSeen = LatestVersionSeen,

@@ -1,0 +1,9 @@
+<Window x:Class="iPrtSc.Recording.RecordingFrame"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ShowActivated="False" ResizeMode="NoResize" Topmost="True"
+        IsHitTestVisible="False" WindowStartupLocation="Manual">
+    <!-- Drawn just outside the recorded region (the window is the region plus a margin). -->
+    <Rectangle x:Name="Edge" Stroke="#FFE24B4A" StrokeThickness="2" StrokeDashArray="4 3"/>
+</Window>

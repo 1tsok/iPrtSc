@@ -412,4 +412,67 @@
   <data name="About_Coffee" xml:space="preserve">
     <value>Пригостити кавою ☕</value>
   </data>
+  <data name="Overlay_Tool_Record" xml:space="preserve">
+    <value>Записати відео</value>
+  </data>
+  <data name="Recording_Stop" xml:space="preserve">
+    <value>Зупинити й зберегти</value>
+  </data>
+  <data name="Recording_Discard" xml:space="preserve">
+    <value>Скасувати запис</value>
+  </data>
+  <data name="Balloon_VideoSaved" xml:space="preserve">
+    <value>Відео збережено: {0}</value>
+  </data>
+  <data name="Balloon_RecordFailed" xml:space="preserve">
+    <value>Не вдалося записати екран. Деталі в журналі.</value>
+  </data>
+  <data name="Countdown_Hint" xml:space="preserve">
+    <value>Esc: скасувати · Пробіл: почати зараз</value>
+  </data>
+  <data name="Trim_Play" xml:space="preserve">
+    <value>Відтворити (Пробіл)</value>
+  </data>
+  <data name="Trim_Pause" xml:space="preserve">
+    <value>Пауза (Пробіл)</value>
+  </data>
+  <data name="Trim_Copy" xml:space="preserve">
+    <value>Копіювати відео (Enter)</value>
+  </data>
+  <data name="Trim_Save" xml:space="preserve">
+    <value>Зберегти (Ctrl+S)</value>
+  </data>
+  <data name="Trim_Discard" xml:space="preserve">
+    <value>Видалити запис (Esc)</value>
+  </data>
+  <data name="Trim_DiscardConfirm" xml:space="preserve">
+    <value>Видалити цей запис? Відновити його не вийде.</value>
+  </data>
+  <data name="Trim_Saving" xml:space="preserve">
+    <value>Збереження… {0}%</value>
+  </data>
+  <data name="Trim_SaveDialog_Video" xml:space="preserve">
+    <value>Відео MP4</value>
+  </data>
+  <data name="Balloon_VideoCopied" xml:space="preserve">
+    <value>Відео скопійовано. Також збережено: {0}</value>
+  </data>
+  <data name="Overlay_RecordLabel" xml:space="preserve">
+    <value>Запис</value>
+  </data>
+  <data name="Trim_New" xml:space="preserve">
+    <value>Новий</value>
+  </data>
+  <data name="Trim_New_Tip" xml:space="preserve">
+    <value>Записати знову</value>
+  </data>
+  <data name="Trim_RetakeSame" xml:space="preserve">
+    <value>Та сама область</value>
+  </data>
+  <data name="Trim_RetakeOther" xml:space="preserve">
+    <value>Вибрати іншу…</value>
+  </data>
+  <data name="Trim_RetakeConfirm" xml:space="preserve">
+    <value>Видалити цей дубль і записати знову?</value>
+  </data>
 </root>

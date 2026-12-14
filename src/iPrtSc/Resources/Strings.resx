@@ -412,4 +412,67 @@
   <data name="About_Coffee" xml:space="preserve">
     <value>Buy me a coffee ☕</value>
   </data>
+  <data name="Overlay_Tool_Record" xml:space="preserve">
+    <value>Record video</value>
+  </data>
+  <data name="Recording_Stop" xml:space="preserve">
+    <value>Stop and save</value>
+  </data>
+  <data name="Recording_Discard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="Balloon_VideoSaved" xml:space="preserve">
+    <value>Video saved: {0}</value>
+  </data>
+  <data name="Balloon_RecordFailed" xml:space="preserve">
+    <value>Couldn&apos;t record the screen. Details are in the log.</value>
+  </data>
+  <data name="Countdown_Hint" xml:space="preserve">
+    <value>Esc: cancel · Space: start now</value>
+  </data>
+  <data name="Trim_Play" xml:space="preserve">
+    <value>Play (Space)</value>
+  </data>
+  <data name="Trim_Pause" xml:space="preserve">
+    <value>Pause (Space)</value>
+  </data>
+  <data name="Trim_Copy" xml:space="preserve">
+    <value>Copy video (Enter)</value>
+  </data>
+  <data name="Trim_Save" xml:space="preserve">
+    <value>Save (Ctrl+S)</value>
+  </data>
+  <data name="Trim_Discard" xml:space="preserve">
+    <value>Discard recording (Esc)</value>
+  </data>
+  <data name="Trim_DiscardConfirm" xml:space="preserve">
+    <value>Discard this recording? It can&apos;t be recovered.</value>
+  </data>
+  <data name="Trim_Saving" xml:space="preserve">
+    <value>Saving… {0}%</value>
+  </data>
+  <data name="Trim_SaveDialog_Video" xml:space="preserve">
+    <value>MP4 video</value>
+  </data>
+  <data name="Balloon_VideoCopied" xml:space="preserve">
+    <value>Video copied. Also saved: {0}</value>
+  </data>
+  <data name="Overlay_RecordLabel" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="Trim_New" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Trim_New_Tip" xml:space="preserve">
+    <value>Record again</value>
+  </data>
+  <data name="Trim_RetakeSame" xml:space="preserve">
+    <value>Same area</value>
+  </data>
+  <data name="Trim_RetakeOther" xml:space="preserve">
+    <value>Choose another area…</value>
+  </data>
+  <data name="Trim_RetakeConfirm" xml:space="preserve">
+    <value>Discard this take and record again?</value>
+  </data>
 </root>

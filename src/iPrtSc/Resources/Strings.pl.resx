@@ -412,4 +412,67 @@
   <data name="About_Coffee" xml:space="preserve">
     <value>Postaw mi kawę ☕</value>
   </data>
+  <data name="Overlay_Tool_Record" xml:space="preserve">
+    <value>Nagraj wideo</value>
+  </data>
+  <data name="Recording_Stop" xml:space="preserve">
+    <value>Zatrzymaj i zapisz</value>
+  </data>
+  <data name="Recording_Discard" xml:space="preserve">
+    <value>Odrzuć nagranie</value>
+  </data>
+  <data name="Balloon_VideoSaved" xml:space="preserve">
+    <value>Wideo zapisano: {0}</value>
+  </data>
+  <data name="Balloon_RecordFailed" xml:space="preserve">
+    <value>Nie udało się nagrać ekranu. Szczegóły są w dzienniku.</value>
+  </data>
+  <data name="Countdown_Hint" xml:space="preserve">
+    <value>Esc: anuluj · Spacja: zacznij teraz</value>
+  </data>
+  <data name="Trim_Play" xml:space="preserve">
+    <value>Odtwórz (Spacja)</value>
+  </data>
+  <data name="Trim_Pause" xml:space="preserve">
+    <value>Wstrzymaj (Spacja)</value>
+  </data>
+  <data name="Trim_Copy" xml:space="preserve">
+    <value>Kopiuj wideo (Enter)</value>
+  </data>
+  <data name="Trim_Save" xml:space="preserve">
+    <value>Zapisz (Ctrl+S)</value>
+  </data>
+  <data name="Trim_Discard" xml:space="preserve">
+    <value>Usuń nagranie (Esc)</value>
+  </data>
+  <data name="Trim_DiscardConfirm" xml:space="preserve">
+    <value>Usunąć to nagranie? Nie da się go odzyskać.</value>
+  </data>
+  <data name="Trim_Saving" xml:space="preserve">
+    <value>Zapisywanie… {0}%</value>
+  </data>
+  <data name="Trim_SaveDialog_Video" xml:space="preserve">
+    <value>Wideo MP4</value>
+  </data>
+  <data name="Balloon_VideoCopied" xml:space="preserve">
+    <value>Wideo skopiowane. Zapisano też: {0}</value>
+  </data>
+  <data name="Overlay_RecordLabel" xml:space="preserve">
+    <value>Nagraj</value>
+  </data>
+  <data name="Trim_New" xml:space="preserve">
+    <value>Nowe</value>
+  </data>
+  <data name="Trim_New_Tip" xml:space="preserve">
+    <value>Nagraj ponownie</value>
+  </data>
+  <data name="Trim_RetakeSame" xml:space="preserve">
+    <value>Ten sam obszar</value>
+  </data>
+  <data name="Trim_RetakeOther" xml:space="preserve">
+    <value>Wybierz inny obszar…</value>
+  </data>
+  <data name="Trim_RetakeConfirm" xml:space="preserve">
+    <value>Usunąć to ujęcie i nagrać ponownie?</value>
+  </data>
 </root>

@@ -412,4 +412,67 @@
   <data name="About_Coffee" xml:space="preserve">
     <value>Offrez-moi un café ☕</value>
   </data>
+  <data name="Overlay_Tool_Record" xml:space="preserve">
+    <value>Enregistrer une vidéo</value>
+  </data>
+  <data name="Recording_Stop" xml:space="preserve">
+    <value>Arrêter et enregistrer</value>
+  </data>
+  <data name="Recording_Discard" xml:space="preserve">
+    <value>Abandonner l&apos;enregistrement</value>
+  </data>
+  <data name="Balloon_VideoSaved" xml:space="preserve">
+    <value>Vidéo enregistrée : {0}</value>
+  </data>
+  <data name="Balloon_RecordFailed" xml:space="preserve">
+    <value>Impossible d&apos;enregistrer l&apos;écran. Les détails sont dans le journal.</value>
+  </data>
+  <data name="Countdown_Hint" xml:space="preserve">
+    <value>Échap : annuler · Espace : démarrer maintenant</value>
+  </data>
+  <data name="Trim_Play" xml:space="preserve">
+    <value>Lire (Espace)</value>
+  </data>
+  <data name="Trim_Pause" xml:space="preserve">
+    <value>Pause (Espace)</value>
+  </data>
+  <data name="Trim_Copy" xml:space="preserve">
+    <value>Copier la vidéo (Entrée)</value>
+  </data>
+  <data name="Trim_Save" xml:space="preserve">
+    <value>Enregistrer (Ctrl+S)</value>
+  </data>
+  <data name="Trim_Discard" xml:space="preserve">
+    <value>Supprimer l&apos;enregistrement (Échap)</value>
+  </data>
+  <data name="Trim_DiscardConfirm" xml:space="preserve">
+    <value>Supprimer cet enregistrement ? Il ne pourra pas être récupéré.</value>
+  </data>
+  <data name="Trim_Saving" xml:space="preserve">
+    <value>Enregistrement… {0} %</value>
+  </data>
+  <data name="Trim_SaveDialog_Video" xml:space="preserve">
+    <value>Vidéo MP4</value>
+  </data>
+  <data name="Balloon_VideoCopied" xml:space="preserve">
+    <value>Vidéo copiée. Également enregistrée : {0}</value>
+  </data>
+  <data name="Overlay_RecordLabel" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="Trim_New" xml:space="preserve">
+    <value>Nouveau</value>
+  </data>
+  <data name="Trim_New_Tip" xml:space="preserve">
+    <value>Enregistrer à nouveau</value>
+  </data>
+  <data name="Trim_RetakeSame" xml:space="preserve">
+    <value>Même zone</value>
+  </data>
+  <data name="Trim_RetakeOther" xml:space="preserve">
+    <value>Choisir une autre zone…</value>
+  </data>
+  <data name="Trim_RetakeConfirm" xml:space="preserve">
+    <value>Supprimer cette prise et enregistrer à nouveau ?</value>
+  </data>
 </root>

@@ -55,6 +55,7 @@ public partial class OverlayWindow : Window
     public event Action<string>? Saved;
     public event Action? Copied;
     public event Action<string>? TextCopied;   // carries the recognized text (for a confirmation toast)
+    public event Action<Drawing.Rectangle>? RecordRequested;   // region to record, physical screen pixels
 
     /// <param name="quickCopy">
     /// Quick copy mode: releasing the mouse over a region copies it straight to the clipboard
@@ -117,6 +118,7 @@ public partial class OverlayWindow : Window
         BuildHandles();
         ToolSelect.IsChecked = true;
         UpdateUndoRedo();
+        if (!Recording.ScreenRecorder.IsSupported()) RecordGroup.Visibility = Visibility.Collapsed;
         Activate();
         Focus();
     }

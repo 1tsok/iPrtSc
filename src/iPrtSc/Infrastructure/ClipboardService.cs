@@ -44,6 +44,16 @@ public static class ClipboardService
         Forms.Clipboard.SetDataObject(data, copy: true);
     }
 
+    /// <summary>
+    /// Puts a file on the clipboard the way Explorer's Copy does, so it pastes as an
+    /// attachment into chats, mail and folders (used for recorded videos).
+    /// </summary>
+    public static void CopyFile(string path)
+    {
+        var files = new System.Collections.Specialized.StringCollection { path };
+        Forms.Clipboard.SetFileDropList(files);
+    }
+
     /// <summary>Puts plain text on the clipboard (e.g. OCR output). No-op for empty text.</summary>
     public static void CopyText(string text)
     {
