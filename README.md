@@ -7,7 +7,7 @@
 <p align="center">
   <b>Screenshots that do more than screenshots.</b><br>
   <br>
-  Press a hotkey, select an area, annotate, grab text,<br>
+  Press a hotkey, select an area, annotate, grab text or record a video,<br>
   then copy or save - all from the system tray.
 </p>
 
@@ -33,6 +33,7 @@
 - **Capture and annotate in one flow** - one hotkey freezes the screen, drag a region, draw on it, press Enter. Nothing to open first.
 - **Text recognition on device** - drag over words in the selection and copy them. English and Ukrainian, mixed text supported, no cloud involved.
 - **Quick copy** - an optional hotkey that skips the tool bar entirely: release the mouse and the image is already on the clipboard.
+- **Screen recording** - record any region to MP4 with sound, trim it on the spot, save it as a GIF. Built on Windows' own capture and encoder: no extra downloads.
 - **Native and small** - C# and WPF, no browser engine inside. Lives in the tray, starts instantly.
 - **Multi-monitor and DPI-aware** - PerMonitor V2, mixed-scaling setups included.
 - **Free and open source** - MIT, no account, no telemetry, no upsell.
@@ -83,10 +84,21 @@ Download the latest `iPrtSc-Setup-x.y.z.exe` from [Releases](https://github.com/
 - **English and Ukrainian** out of the box, mixed text supported.
 - **Fully on device** - PP-OCRv5 models on ONNX Runtime, nothing leaves the machine.
 
+### Screen Recording
+- **Record any region** - press **Record** on the capture tool bar, or use the optional Record hotkey to go straight to picking a region.
+- **3-2-1 countdown** over the region before recording starts; `Esc` cancels, `Space` starts at once.
+- **Sound** - what the computer plays and, optionally, the microphone, mixed into the video. The microphone is only opened when you switch it on.
+- **Clean video** - the recording outline and controls are never captured; the cursor is.
+- **Small files** - H.264 on the GPU's hardware encoder; a still screen costs almost nothing yet keeps its full length.
+- **Trim right away** - after Stop the video plays in place with a timeline: drag the handles, then copy the file, save it, or discard it.
+- **Retake** - **New** records the same area again (`N`) or lets you pick another one.
+- **GIF** - save the trimmed clip as a looping GIF, tuned for screen content (only changed areas are stored).
+- Recordings go to `Videos\iPrtSc` unless you choose another folder, and show up in History.
+
 ### Output
 - **Copy or save** - clipboard, quick-save to a default folder, or a save dialog.
 - **PNG or JPEG**, with an optional "copy to clipboard when saving" mode.
-- **History** - every capture is archived with thumbnails in the tray, an optional hotkey to open it, a pin to keep the flyout open, and automatic cleanup after a chosen period.
+- **History** - every capture and recording is archived with thumbnails in the tray, an optional hotkey to open it, a pin to keep the flyout open, and automatic cleanup after a chosen period.
 
 ### Interface
 - **Runs in the tray** with optional autostart at sign-in.
@@ -108,6 +120,24 @@ Download the latest `iPrtSc-Setup-x.y.z.exe` from [Releases](https://github.com/
 | _unset_ | Quick copy - select and copy, no editing |
 | _unset_ | Copy the monitor under the cursor |
 | _unset_ | Open the History flyout |
+| _unset_ | Record a region (press again to stop) |
+
+**While recording**
+
+| Shortcut | Action |
+|---|---|
+| Capture hotkey (`Home`) | Stop recording and open the trim view |
+| `Esc` / `Space` | Cancel / skip the countdown |
+
+**Trim view**
+
+| Shortcut | Action |
+|---|---|
+| `Space` | Play / pause |
+| `Enter` | Copy the video file |
+| `Ctrl+S` | Save |
+| `N` | Record the same area again |
+| `Esc` | Discard |
 
 **During a capture**
 
@@ -154,6 +184,9 @@ Settings live in `%AppData%\iPrtSc\settings.json` and are editable from the in-a
 - `QuickCopyHotkeyKey` / `QuickCopyHotkeyModifiers` - optional hotkey for a capture that goes straight to the clipboard; leave the key empty for none.
 - `FullScreenHotkeyKey` / `FullScreenHotkeyModifiers` - optional hotkey that copies the monitor under the cursor; leave the key empty for none.
 - `HistoryHotkeyKey` / `HistoryHotkeyModifiers` - optional hotkey that opens the History flyout; leave the key empty for none.
+- `RecordHotkeyKey` / `RecordHotkeyModifiers` - optional hotkey that starts a screen recording (and stops it); leave the key empty for none.
+- `VideoFolder` - where recordings are saved; empty for `Videos\iPrtSc`.
+- `RecordSystemAudio` / `RecordMicrophone` - record the computer's sound and/or the microphone.
 
 > A hotkey without a modifier (e.g. `Home`) is captured globally, so that key won't perform its normal function in other apps while iPrtSc is running.
 
@@ -189,4 +222,4 @@ UI text lives in `src/iPrtSc/Resources/`: `Strings.resx` is the English source, 
 
 [MIT](LICENSE)
 
-Icons are from [Lucide](https://lucide.dev) (ISC License); text recognition uses PaddleOCR PP-OCRv5 models on ONNX Runtime. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full third-party notices.
+Icons are from [Lucide](https://lucide.dev) (ISC License); text recognition uses PaddleOCR PP-OCRv5 models on ONNX Runtime; screen recording uses Vortice.Windows and NAudio (MIT). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full third-party notices.

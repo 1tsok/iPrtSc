@@ -252,6 +252,47 @@ public partial class TrimWindow : Window
 
     private void OnCopy(object sender, RoutedEventArgs e) => Finish(copy: true);
     private void OnSave(object sender, RoutedEventArgs e) => Finish(copy: false);
+
+    // ===== GIF panel =====
+
+    private bool _gifReady;   // ignore Checked events while the panel is being filled in
+
+    private void OnGif(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        if (_playing) SetPlaying(false);
+        _gifReady = false;
+        int q = Math.Clamp(_settings.GifQuality, 0, GifExport.QualitySides.Length - 1);
+        (q == 0 ? GifQ0 : q == 1 ? GifQ1 : GifQ2).IsChecked = true;
+        (_settings.GifFps >= 24 ? GifF24 : GifF12).IsChecked = true;
+        _gifReady = true;
+        UpdateGifSize();
+        // Right edge over the button's right edge, so the panel grows toward the timeline.
+        GifPopup.HorizontalOffset = GifBtn.ActualWidth - 256;
+        GifPopup.IsOpen = true;
+    }
+
+    private void OnGifOption(object sender, RoutedEventArgs e)
+    {
+        if (!_gifReady) return;
+        _settings.GifQuality = GifQ0.IsChecked == true ? 0 : GifQ1.IsChecked == true ? 1 : 2;
+        _settings.GifFps = GifF24.IsChecked == true ? 24 : 12;
+        SettingsStore.Save(_settings);
+        UpdateGifSize();
+    }
+
+    /// <summary>Shows the picture size the chosen quality gives for this recording.</summary>
+    private void UpdateGifSize()
+    {
+        var (w, h) = GifExport.OutputSize(_region.Width, _region.Height, GifExport.QualitySides[Math.Clamp(_settings.GifQuality, 0, 2)]);
+        GifSizeText.Text = string.Format(Strings.Trim_Gif_Size, w, h);
+    }
+
+    private void OnGifSave(object sender, RoutedEventArgs e)
+    {
+        GifPopup.IsOpen = false;
+        Finish(copy: false, gif: true);
+    }
     private void OnDiscard(object sender, RoutedEventArgs e) => Discard();
 
     private void OnNew(object sender, RoutedEventArgs e)
@@ -290,7 +331,7 @@ public partial class TrimWindow : Window
         Close();
     }
 
-    private async void Finish(bool copy)
+    private async void Finish(bool copy, bool gif = false)
     {
         if (_busy) return;
         if (_playing) SetPlaying(false);
@@ -301,11 +342,11 @@ public partial class TrimWindow : Window
             var dlg = new Microsoft.Win32.SaveFileDialog
             {
                 Title = Strings.Overlay_SaveDialog_Title,
-                Filter = $"{Strings.Trim_SaveDialog_Video} (*.mp4)|*.mp4",
-                FileName = SaveService.DefaultVideoFileName(),
+                Filter = gif ? $"{Strings.Trim_SaveDialog_Gif} (*.gif)|*.gif" : $"{Strings.Trim_SaveDialog_Video} (*.mp4)|*.mp4",
+                FileName = SaveService.DefaultVideoFileName(gif ? ".gif" : ".mp4"),
                 InitialDirectory = SaveService.DefaultVideoFolder(_settings),
                 AddExtension = true,
-                DefaultExt = ".mp4",
+                DefaultExt = gif ? ".gif" : ".mp4",
                 OverwritePrompt = true
             };
             Topmost = false;
@@ -314,14 +355,16 @@ public partial class TrimWindow : Window
             if (ok != true) { Activate(); return; }
             target = dlg.FileName;
         }
-        else target = Path.Combine(SaveService.DefaultVideoFolder(_settings), SaveService.DefaultVideoFileName());
+        else target = Path.Combine(SaveService.DefaultVideoFolder(_settings), SaveService.DefaultVideoFileName(gif ? ".gif" : ".mp4"));
 
         SetBusy(true);
         Player.Close();   // release the file before it is moved or re-encoded
         try
         {
             var progress = new Progress<int>(p => BusyText.Text = string.Format(Strings.Trim_Saving, p));
-            await VideoExport.SaveAsync(_source, target, _start, _end, _duration, progress);
+            if (gif) await GifExport.SaveAsync(_source, target, _start, _end,
+                GifExport.QualitySides[Math.Clamp(_settings.GifQuality, 0, 2)], _settings.GifFps >= 24 ? 24 : 12, progress);
+            else await VideoExport.SaveAsync(_source, target, _start, _end, _duration, progress);
             if (copy || _settings.CopyToClipboardAlways) ClipboardService.CopyFile(target);
             TryDelete(_source);
             _done = true;
@@ -333,6 +376,7 @@ public partial class TrimWindow : Window
             // Never lose the take: fall back to the whole, uncut video.
             try
             {
+                if (gif) target = Path.ChangeExtension(target, ".mp4");
                 File.Copy(_source, target, overwrite: true);
                 TryDelete(_source);
                 _done = true;
@@ -392,7 +436,7 @@ public partial class TrimWindow : Window
     private void SetBusy(bool on)
     {
         _busy = on;
-        CopyBtn.IsEnabled = SaveBtn.IsEnabled = DiscardBtn.IsEnabled = PlayBtn.IsEnabled = NewBtn.IsEnabled = !on;
+        CopyBtn.IsEnabled = SaveBtn.IsEnabled = GifBtn.IsEnabled = DiscardBtn.IsEnabled = PlayBtn.IsEnabled = NewBtn.IsEnabled = !on;
         BusyText.Text = string.Format(Strings.Trim_Saving, 0);
         BusyText.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -405,9 +449,17 @@ public partial class TrimWindow : Window
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
         bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
+        if (GifPopup.IsOpen)
+        {
+            // Keys belong to the GIF panel while it is open: Esc closes it, Enter saves.
+            if (e.Key == Key.Escape) { GifPopup.IsOpen = false; e.Handled = true; }
+            else if (e.Key == Key.Enter) { OnGifSave(this, e); e.Handled = true; }
+            if (e.Handled) return;
+        }
         if (e.Key == Key.Space) { TogglePlay(); e.Handled = true; }
         else if (e.Key == Key.Enter) { Finish(copy: true); e.Handled = true; }
         else if (ctrl && e.Key == Key.S) { Finish(copy: false); e.Handled = true; }
+        else if (ctrl && e.Key == Key.G) { OnGif(this, e); e.Handled = true; }
         else if (e.Key == Key.Escape) { Discard(); e.Handled = true; }
         else if (e.Key == Key.N && Keyboard.Modifiers == ModifierKeys.None) { Retake(sameArea: true); e.Handled = true; }
     }

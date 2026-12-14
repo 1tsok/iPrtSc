@@ -17,6 +17,7 @@ public sealed class RecordingSession
     private readonly AppSettings _settings;
     private ScreenRecorder? _recorder;
     private RecordingBar? _bar;
+    private AudioCapture? _audio;           // owned by the recorder once it exists
     private RecordingFrame? _frame;
     private DispatcherTimer? _tick;
     private Drawing.Rectangle _region, _monitor;
@@ -50,7 +51,8 @@ public sealed class RecordingSession
             _region = region;
             _monitor = monitor;
             _temp = Path.Combine(TempFolder, $"rec_{DateTime.Now:yyyyMMdd_HHmmss_fff}.mp4");
-            _recorder = new ScreenRecorder(_temp, fps: 30);
+            _audio = new AudioCapture(_settings.RecordSystemAudio, _settings.RecordMicrophone);
+            _recorder = new ScreenRecorder(_temp, _audio);
 
             // Set up the device and encoder while the countdown runs, so recording starts on "0".
             var prepare = _recorder.PrepareAsync(screenRegion);
@@ -71,6 +73,20 @@ public sealed class RecordingSession
             _bar = new RecordingBar(region, monitor);
             _bar.StopClicked += () => _ = StopAsync();
             _bar.DiscardClicked += () => _ = DiscardAsync();
+            _bar.SetAudio(_settings.RecordSystemAudio, _settings.RecordMicrophone, AudioCapture.MicrophoneAvailable());
+            // Switch sources live, and remember the choice for the next recording.
+            _bar.SystemAudioToggled += on =>
+            {
+                if (_audio != null) _audio.SystemOn = on;
+                _settings.RecordSystemAudio = on;
+                SettingsStore.Save(_settings);
+            };
+            _bar.MicToggled += on =>
+            {
+                if (_audio != null) _audio.MicOn = on;
+                _settings.RecordMicrophone = on;
+                SettingsStore.Save(_settings);
+            };
             _bar.Show();
 
             _tick = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
@@ -121,7 +137,11 @@ public sealed class RecordingSession
         _recorder.Dispose();
 
         var trim = new TrimWindow(_temp, _region, _monitor, _settings, length);
-        trim.Finished += (path, copied) => Saved?.Invoke(path, copied);
+        trim.Finished += (path, copied) =>
+        {
+            Saved?.Invoke(path, copied);
+            _ = ArchiveAsync(path);
+        };
         trim.Failed += ex => Failed?.Invoke(ex);
         bool? retakeSame = null;
         trim.RetakeRequested += same => retakeSame = same;
@@ -131,6 +151,48 @@ public sealed class RecordingSession
             if (retakeSame is bool same) RetakeRequested?.Invoke(same ? _requested : null);
         };
         trim.Show();
+    }
+
+    /// <summary>Puts the saved video (or GIF) into the history, with a still as its tile.</summary>
+    private async Task ArchiveAsync(string path)
+    {
+        if (_settings.HistoryRetentionDays <= 0) return;
+        try
+        {
+            System.Windows.Media.Imaging.BitmapSource still;
+            TimeSpan duration;
+            if (Path.GetExtension(path).Equals(".gif", StringComparison.OrdinalIgnoreCase))
+            {
+                var bmp = new System.Windows.Media.Imaging.BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                bmp.UriSource = new Uri(path);
+                bmp.EndInit();
+                bmp.Freeze();
+                (still, duration) = (bmp, GifLength(path));
+            }
+            else (still, duration) = await VideoExport.StillAsync(path);
+            HistoryService.ArchiveVideo(path, still, duration, _settings);
+        }
+        catch (Exception ex) { Logger.Log("RecordingSession.Archive", ex); }
+    }
+
+    /// <summary>A GIF's running time: the sum of its frame delays (1/100 s each).</summary>
+    private static TimeSpan GifLength(string path)
+    {
+        try
+        {
+            var dec = new System.Windows.Media.Imaging.GifBitmapDecoder(new Uri(path),
+                System.Windows.Media.Imaging.BitmapCreateOptions.DelayCreation,
+                System.Windows.Media.Imaging.BitmapCacheOption.None);
+            long cs = 0;
+            foreach (var frame in dec.Frames)
+                if (frame.Metadata is System.Windows.Media.Imaging.BitmapMetadata m &&
+                    m.GetQuery("/grctlext/Delay") is ushort d)
+                    cs += d;
+            return TimeSpan.FromMilliseconds(cs * 10);
+        }
+        catch { return TimeSpan.Zero; }
     }
 
     private async Task DiscardAsync()

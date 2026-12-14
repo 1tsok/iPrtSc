@@ -29,6 +29,7 @@ public partial class OverlayWindow : Window
 
     // Quick copy: no toolbar at all, the region lands on the clipboard on mouse release.
     private readonly bool _quickCopy;
+    private readonly bool _recordOnly;
 
     // Live clips, mutated in place: allocating a fresh geometry per mouse move churns
     // the GC during a drag for no reason.
@@ -61,14 +62,18 @@ public partial class OverlayWindow : Window
     /// Quick copy mode: releasing the mouse over a region copies it straight to the clipboard
     /// and closes the overlay, so the editing panels never appear.
     /// </param>
+    /// <param name="recordOnly">
+    /// Record mode (the Record hotkey): releasing the mouse over a region starts recording it.
+    /// </param>
     public OverlayWindow(Drawing.Bitmap full, BitmapSource src, Drawing.Rectangle bounds, AppSettings settings,
-                         bool quickCopy = false)
+                         bool quickCopy = false, bool recordOnly = false)
     {
         InitializeComponent();
         _bounds = bounds;
         _settings = settings;
         _src = src;
         _quickCopy = quickCopy;
+        _recordOnly = recordOnly;
         _colorHex = ValidColor(settings.LastColor, _colorHex);
         BaseImage.Source = src;
         ClearImage.Source = src;
@@ -357,6 +362,17 @@ public partial class OverlayWindow : Window
         {
             _dragging = false;
             Hit.ReleaseMouseCapture();
+            if (_recordOnly)
+            {
+                // Straight into the countdown for the region just drawn.
+                if (_sel.Width >= 16 && _sel.Height >= 16) DoRecord();
+                else
+                {
+                    _sel = Rect.Empty;
+                    ClearSelection();
+                }
+                return;
+            }
             if (_quickCopy)
             {
                 // Straight to the clipboard — no panels, no handles, no second click.

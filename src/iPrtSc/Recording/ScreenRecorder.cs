@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading;
 using System.Threading.Tasks;
 using Vortice.Direct3D11;
@@ -28,11 +29,19 @@ namespace iPrtSc.Recording;
 /// Frames arrive only when the screen changes, so the file is variable-frame-rate: a still
 /// screen costs nothing yet keeps its full length (the last frame simply stays up), and the
 /// last frame is repeated at Stop so the video runs right to the end.
+///
+/// With an <see cref="AudioCapture"/> the file also gets an AAC track, paced by the same
+/// QPC clock as the frames so sound and picture stay together.
 /// </summary>
 public sealed class ScreenRecorder : IDisposable
 {
+    public const int Fps = 30;
+
+    private static readonly TimeSpan AudioChunk = TimeSpan.FromMilliseconds(20);
+    private const int AudioChunkSamples = AudioCapture.SampleRate / 50 * AudioCapture.Channels;
+
     private readonly string _path;
-    private readonly int _fps;
+    private readonly AudioCapture? _audio;
 
     private ID3D11Device? _device;
     private ID3D11DeviceContext? _context;
@@ -46,10 +55,12 @@ public sealed class ScreenRecorder : IDisposable
     // Region to keep, in the captured monitor's own pixel coordinates.
     private Drawing.Rectangle _crop;
 
-    // Hand-over between the capture thread and the encoder's sample requests: the newest
-    // frame waits in a single slot (an older unclaimed one is simply replaced).
+    // Hand-over between the capture thread and the encoder: the newest frame waits in a single
+    // slot (an older unclaimed one is simply replaced). When the encoder asks before a frame is
+    // there, its request is parked with a deferral and answered by the next frame, so a still
+    // screen never blocks the audio stream.
     private readonly object _gate = new();
-    private readonly SemaphoreSlim _signal = new(0);
+    private readonly ManualResetEventSlim _firstFrame = new(false);
     private ID3D11Texture2D? _pending;
     private TimeSpan _pendingTime;
     private ID3D11Texture2D? _last;          // newest frame handed to the encoder, for the tail
@@ -58,13 +69,18 @@ public sealed class ScreenRecorder : IDisposable
     private TimeSpan _firstTime;
     private bool _stopping, _tailSent;
     private TimeSpan _tailTime;
+    private MediaStreamSourceSampleRequest? _videoRequest;
+    private MediaStreamSourceSampleRequestDeferral? _videoDeferral;
+
+    private TimeSpan _audioNext;             // timestamp of the next audio chunk
+    private readonly float[] _audioSamples = new float[AudioChunkSamples];
 
     private readonly Stopwatch _clock = new();
 
-    public ScreenRecorder(string outputPath, int fps = 30)
+    public ScreenRecorder(string outputPath, AudioCapture? audio = null)
     {
         _path = outputPath;
-        _fps = Math.Clamp(fps, 5, 60);
+        _audio = audio;
     }
 
     /// <summary>Length of the video so far.</summary>
@@ -131,13 +147,18 @@ public sealed class ScreenRecorder : IDisposable
         _session.IsCursorCaptureEnabled = true;
         await ConfigureWindows11Extras(_session);
 
-        // Encoder input: raw BGRA frames of the region's size.
+        // Encoder input: raw BGRA frames of the region's size, plus float PCM when recording sound.
         var input = VideoEncodingProperties.CreateUncompressed(MediaEncodingSubtypes.Bgra8, (uint)region.Width, (uint)region.Height);
-        _source = new MediaStreamSource(new VideoStreamDescriptor(input))
+        var videoDesc = new VideoStreamDescriptor(input);
+        if (_audio != null)
         {
-            BufferTime = TimeSpan.Zero,
-            CanSeek = false
-        };
+            var pcm = AudioEncodingProperties.CreatePcm(AudioCapture.SampleRate, AudioCapture.Channels, 32);
+            pcm.Subtype = MediaEncodingSubtypes.Float;
+            _source = new MediaStreamSource(videoDesc, new AudioStreamDescriptor(pcm));
+        }
+        else _source = new MediaStreamSource(videoDesc);
+        _source.BufferTime = TimeSpan.Zero;
+        _source.CanSeek = false;
         _source.Starting += OnStarting;
         _source.SampleRequested += OnSampleRequested;
 
@@ -145,7 +166,8 @@ public sealed class ScreenRecorder : IDisposable
         _stream = await FileRandomAccessStream.OpenAsync(_path, FileAccessMode.ReadWrite,
             StorageOpenOptions.None, FileOpenDisposition.CreateAlways);
         var transcoder = new MediaTranscoder { HardwareAccelerationEnabled = true };
-        var prep = await transcoder.PrepareMediaStreamSourceTranscodeAsync(_source, _stream, BuildProfile(region.Width, region.Height, _fps));
+        var profile = BuildProfile(region.Width, region.Height, withAudio: _audio != null);
+        var prep = await transcoder.PrepareMediaStreamSourceTranscodeAsync(_source, _stream, profile);
         if (!prep.CanTranscode)
             throw new InvalidOperationException($"Encoder unavailable: {prep.FailureReason}.");
         _prepared = prep;
@@ -156,10 +178,11 @@ public sealed class ScreenRecorder : IDisposable
     public void Start()
     {
         if (_prepared == null || _session == null) throw new InvalidOperationException("Not prepared.");
+        _audio?.Start();
         _session.StartCapture();
         _clock.Start();
         _transcode = _prepared.TranscodeAsync().AsTask();
-        Logger.Log($"Recording {_region.Width}x{_region.Height} at ({_region.X},{_region.Y}) to {_path}");
+        Logger.Log($"Recording {_region.Width}x{_region.Height} at ({_region.X},{_region.Y}) to {_path}, audio={_audio != null}");
     }
 
     /// <summary>Prepares and starts in one go.</summary>
@@ -169,24 +192,25 @@ public sealed class ScreenRecorder : IDisposable
         Start();
     }
 
-    /// <summary>H.264 MP4 settings for screen content of the given size (also used when trimming).</summary>
-    public static MediaEncodingProfile BuildProfile(int w, int h, int fps)
+    /// <summary>H.264 (+ AAC) MP4 settings for screen content of the given size (also used when trimming).</summary>
+    public static MediaEncodingProfile BuildProfile(int w, int h, bool withAudio)
     {
         var video = VideoEncodingProperties.CreateH264();
         video.Width = (uint)w;
         video.Height = (uint)h;
-        video.FrameRate.Numerator = (uint)fps;
+        video.FrameRate.Numerator = Fps;
         video.FrameRate.Denominator = 1;
         video.PixelAspectRatio.Numerator = 1;
         video.PixelAspectRatio.Denominator = 1;
         // Screen content is mostly flat areas and sharp text: ~0.12 bit per pixel per frame
         // keeps text crisp (7.5 Mbit/s for 1080p30), clamped for tiny and huge regions.
-        video.Bitrate = (uint)Math.Clamp((long)w * h * fps * 12 / 100, 1_000_000, 40_000_000);
+        video.Bitrate = (uint)Math.Clamp((long)w * h * Fps * 12 / 100, 1_000_000, 40_000_000);
 
         return new MediaEncodingProfile
         {
             Container = new ContainerEncodingProperties { Subtype = MediaEncodingSubtypes.Mpeg4 },
-            Video = video
+            Video = video,
+            Audio = withAudio ? AudioEncodingProperties.CreateAac(AudioCapture.SampleRate, AudioCapture.Channels, 192_000) : null
         };
     }
 
@@ -243,7 +267,8 @@ public sealed class ScreenRecorder : IDisposable
                 _pending = tex;
                 _pendingTime = time;
             }
-            _signal.Release();
+            _firstFrame.Set();
+            ServeVideo();
         }
         catch (Exception ex)
         {
@@ -272,76 +297,142 @@ public sealed class ScreenRecorder : IDisposable
     {
         // The timeline starts at the first captured frame. It arrives right after capture
         // starts, even on a still screen.
-        _signal.Wait(TimeSpan.FromSeconds(5));
+        _firstFrame.Wait(TimeSpan.FromSeconds(5));
         lock (_gate)
         {
             if (_haveFirst) args.Request.SetActualStartPosition(_firstTime);
+            _audioNext = _haveFirst ? _firstTime : QpcNow();
         }
-        _signal.Release();   // the frame we peeked at still has to be delivered
     }
 
     private void OnSampleRequested(MediaStreamSource sender, MediaStreamSourceSampleRequestedEventArgs args)
     {
+        var request = args.Request;
+        if (request.StreamDescriptor is AudioStreamDescriptor)
+        {
+            var deferral = request.GetDeferral();
+            _ = ServeAudioAsync(request, deferral);
+            return;
+        }
+
+        lock (_gate)
+        {
+            _videoRequest = request;
+            _videoDeferral = request.GetDeferral();
+        }
+        ServeVideo();
+    }
+
+    /// <summary>
+    /// Answers the parked video request if there is something to give it: the newest frame,
+    /// the tail frame at Stop, or the end of the stream. Otherwise the request keeps waiting.
+    /// </summary>
+    private void ServeVideo()
+    {
+        MediaStreamSourceSampleRequest request;
+        MediaStreamSourceSampleRequestDeferral? deferral;
+        ID3D11Texture2D? tex = null;
+        TimeSpan time = default;
         try
         {
-            while (true)
+            lock (_gate)
             {
-                ID3D11Texture2D? tex = null;
-                TimeSpan time;
-                lock (_gate)
+                if (_videoRequest == null) return;
+                if (_pending != null)
                 {
-                    if (_pending != null)
-                    {
-                        tex = _pending;
-                        time = _pendingTime;
-                        _pending = null;
-                    }
-                    else if (_stopping)
-                    {
-                        // Repeat the last picture once at the stop time, so a still tail
-                        // isn't cut off; then end the stream.
-                        if (!_tailSent && _last != null && _tailTime > _lastTime)
-                        {
-                            _tailSent = true;
-                            tex = CreateFrameTexture();
-                            _context!.CopyResource(tex, _last);
-                            time = _tailTime;
-                        }
-                        else
-                        {
-                            args.Request.Sample = null;
-                            return;
-                        }
-                    }
-                    else time = default;
+                    tex = _pending;
+                    time = _pendingTime;
+                    _pending = null;
                 }
-
-                if (tex == null)
+                else if (_stopping)
                 {
-                    _signal.Wait();
-                    continue;
+                    // Repeat the last picture once at the stop time, so a still tail isn't
+                    // cut off; then end the stream.
+                    if (!_tailSent && _last != null && _tailTime > _lastTime)
+                    {
+                        _tailSent = true;
+                        tex = CreateFrameTexture();
+                        _context!.CopyResource(tex, _last);
+                        time = _tailTime;
+                    }
                 }
+                else return;
 
-                var surface = D3DInterop.CreateWinRTSurface(tex);
-                var sample = MediaStreamSample.CreateFromDirect3D11Surface(surface, time);
-                // Release the GPU copy as soon as the encoder is done with it, instead of
-                // whenever the garbage collector gets round to the wrapper.
-                sample.Processed += (_, _) => surface.Dispose();
-                args.Request.Sample = sample;
+                request = _videoRequest;
+                deferral = _videoDeferral;
+                _videoRequest = null;
+                _videoDeferral = null;
 
-                lock (_gate)
+                if (tex != null)
                 {
                     _last?.Dispose();
                     _last = tex;
                     _lastTime = time;
                 }
-                return;
             }
+
+            if (tex == null)
+            {
+                request.Sample = null;          // end of stream
+            }
+            else
+            {
+                var surface = D3DInterop.CreateWinRTSurface(tex);
+                var sample = MediaStreamSample.CreateFromDirect3D11Surface(surface, time);
+                // Release the GPU copy as soon as the encoder is done with it, instead of
+                // whenever the garbage collector gets round to the wrapper.
+                sample.Processed += (_, _) => surface.Dispose();
+                request.Sample = sample;
+            }
+            deferral?.Complete();
         }
         catch (Exception ex)
         {
             Logger.Log("Recording sample", ex);
-            args.Request.Sample = null;
+        }
+    }
+
+    /// <summary>
+    /// Hands the encoder the next 20 ms of sound once that much real time has passed, so the
+    /// track follows the wall clock exactly like the frames do.
+    /// </summary>
+    private async Task ServeAudioAsync(MediaStreamSourceSampleRequest request, MediaStreamSourceSampleRequestDeferral deferral)
+    {
+        try
+        {
+            TimeSpan time;
+            lock (_gate) time = _audioNext;
+            while (true)
+            {
+                bool stopping;
+                TimeSpan tail;
+                lock (_gate) { stopping = _stopping; tail = _tailTime; }
+                if (stopping && time >= tail)
+                {
+                    request.Sample = null;
+                    return;
+                }
+                var wait = time + AudioChunk - QpcNow();
+                if (wait <= TimeSpan.Zero || stopping) break;
+                await Task.Delay(wait < TimeSpan.FromMilliseconds(30) ? wait : TimeSpan.FromMilliseconds(30)).ConfigureAwait(false);
+            }
+
+            _audio!.Read(_audioSamples, AudioChunkSamples);
+            var bytes = new byte[AudioChunkSamples * sizeof(float)];
+            System.Buffer.BlockCopy(_audioSamples, 0, bytes, 0, bytes.Length);
+            var sample = MediaStreamSample.CreateFromBuffer(bytes.AsBuffer(), time);
+            sample.Duration = AudioChunk;
+            request.Sample = sample;
+            lock (_gate) _audioNext = time + AudioChunk;
+        }
+        catch (Exception ex)
+        {
+            Logger.Log("Recording audio sample", ex);
+            request.Sample = null;
+        }
+        finally
+        {
+            deferral.Complete();
         }
     }
 
@@ -361,7 +452,8 @@ public sealed class ScreenRecorder : IDisposable
         }
         _session?.Dispose();
         _session = null;
-        _signal.Release();
+        _firstFrame.Set();
+        ServeVideo();
 
         if (_transcode != null)
         {
@@ -383,7 +475,8 @@ public sealed class ScreenRecorder : IDisposable
     public void Dispose()
     {
         lock (_gate) { _stopping = true; }
-        _signal.Release();
+        _firstFrame.Set();
+        ServeVideo();
         _session?.Dispose();
         if (_pool != null) { _pool.FrameArrived -= OnFrameArrived; _pool.Dispose(); }
         _stream?.Dispose();
@@ -394,5 +487,6 @@ public sealed class ScreenRecorder : IDisposable
         }
         _context?.Dispose();
         _device?.Dispose();
+        _audio?.Dispose();
     }
 }

@@ -17,6 +17,28 @@ internal static class VideoExport
     public static bool IsTrimmed(TimeSpan start, TimeSpan end, TimeSpan duration) =>
         start > Slack || end < duration - Slack;
 
+    /// <summary>A still of the video's first frame (for the history tile) and its length.</summary>
+    public static async Task<(System.Windows.Media.Imaging.BitmapSource still, TimeSpan duration)> StillAsync(string path)
+    {
+        var file = await StorageFile.GetFileFromPathAsync(path);
+        var clip = await MediaClip.CreateFromFileAsync(file);
+        var composition = new MediaComposition();
+        composition.Clips.Add(clip);
+        var props = clip.GetVideoEncodingProperties();
+        // Twice the tile width is plenty; keep the aspect ratio.
+        int w = (int)Math.Min(props.Width, 448);
+        int h = (int)Math.Max(1, props.Height * w / Math.Max(1, props.Width));
+        using var stream = await composition.GetThumbnailAsync(TimeSpan.Zero, w, h, VideoFramePrecision.NearestFrame);
+        using var net = stream.AsStreamForRead();
+        var bmp = new System.Windows.Media.Imaging.BitmapImage();
+        bmp.BeginInit();
+        bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+        bmp.StreamSource = net;
+        bmp.EndInit();
+        bmp.Freeze();
+        return (bmp, clip.OriginalDuration);
+    }
+
     /// <summary>
     /// Moves <paramref name="source"/> to <paramref name="target"/>, or, when a range was cut,
     /// re-encodes just that range there (MediaComposition, frame-accurate). The source is
@@ -42,10 +64,12 @@ internal static class VideoExport
 
         // MediaComposition wants a complete profile (a bare one fails with
         // MF_E_ATTRIBUTENOTFOUND): start from the stock MP4 template, then apply our
-        // screen-content video settings. No audio track: recordings have none.
+        // screen-content video settings. The sound track, when the recording has one, is re-encoded as AAC.
         var props = clip.GetVideoEncodingProperties();
-        var ours = ScreenRecorder.BuildProfile((int)props.Width, (int)props.Height, 30).Video;
+        bool hasAudio = clip.EmbeddedAudioTracks.Count > 0;
+        var ourProfile = ScreenRecorder.BuildProfile((int)props.Width, (int)props.Height, hasAudio);
         var profile = MediaEncodingProfile.CreateMp4(VideoEncodingQuality.Auto);
+        var ours = ourProfile.Video;
         profile.Video.Width = ours.Width;
         profile.Video.Height = ours.Height;
         profile.Video.Bitrate = ours.Bitrate;
@@ -53,7 +77,7 @@ internal static class VideoExport
         profile.Video.FrameRate.Denominator = ours.FrameRate.Denominator;
         profile.Video.PixelAspectRatio.Numerator = 1;
         profile.Video.PixelAspectRatio.Denominator = 1;
-        profile.Audio = null;
+        profile.Audio = ourProfile.Audio;
 
         var folder = await StorageFolder.GetFolderFromPathAsync(Path.GetDirectoryName(target)!);
         var file = await folder.CreateFileAsync(Path.GetFileName(target), CreationCollisionOption.ReplaceExisting);

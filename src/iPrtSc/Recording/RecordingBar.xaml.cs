@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using Anim = System.Windows.Media.Animation;
 using Drawing = System.Drawing;
+using Media = System.Windows.Media;
 
 namespace iPrtSc.Recording;
 
@@ -20,6 +21,17 @@ public partial class RecordingBar : Window
 
     public event Action? StopClicked;
     public event Action? DiscardClicked;
+    public event Action<bool>? SystemAudioToggled;
+    public event Action<bool>? MicToggled;
+
+    // Lucide volume-2 / volume-x and mic / mic-off.
+    private const string SpeakerOn = "M11 5 6 9H2v6h4l5 4V5z M15.5 8.5a5 5 0 0 1 0 7 M19 5a10 10 0 0 1 0 14";
+    private const string SpeakerOff = "M11 5 6 9H2v6h4l5 4V5z M22 9l-6 6 M16 9l6 6";
+    private const string MicOnIcon = "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z M19 10v2a7 7 0 0 1-14 0v-2 M12 19v3";
+    private const string MicOffIcon = "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z M19 10v2a7 7 0 0 1-14 0v-2 M12 19v3 M3 3l18 18";
+    private static readonly Media.Brush OnBrush = new Media.SolidColorBrush(Media.Color.FromRgb(0xF1, 0xF1, 0xF1));
+    private static readonly Media.Brush OffBrush = new Media.SolidColorBrush(Media.Color.FromRgb(0x7A, 0x7F, 0x86));
+    private bool _system, _mic;
 
     public RecordingBar(Drawing.Rectangle region, Drawing.Rectangle monitor)
     {
@@ -71,6 +83,37 @@ public partial class RecordingBar : Window
     private void OnDragPanel(object sender, MouseButtonEventArgs e)
     {
         if (e.ChangedButton == MouseButton.Left) DragMove();
+    }
+
+    /// <summary>Shows which sound sources are recorded; hides the microphone when there is none.</summary>
+    public void SetAudio(bool system, bool mic, bool hasMic)
+    {
+        _system = system;
+        _mic = mic;
+        MicBtn.Visibility = hasMic ? Visibility.Visible : Visibility.Collapsed;
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        SystemIcon.Data = Media.Geometry.Parse(_system ? SpeakerOn : SpeakerOff);
+        SystemBtn.Foreground = _system ? OnBrush : OffBrush;
+        MicIcon.Data = Media.Geometry.Parse(_mic ? MicOnIcon : MicOffIcon);
+        MicBtn.Foreground = _mic ? OnBrush : OffBrush;
+    }
+
+    private void OnToggleSystem(object sender, RoutedEventArgs e)
+    {
+        _system = !_system;
+        Refresh();
+        SystemAudioToggled?.Invoke(_system);
+    }
+
+    private void OnToggleMic(object sender, RoutedEventArgs e)
+    {
+        _mic = !_mic;
+        Refresh();
+        MicToggled?.Invoke(_mic);
     }
 
     private void OnStop(object sender, RoutedEventArgs e) => StopClicked?.Invoke();

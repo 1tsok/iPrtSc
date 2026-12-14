@@ -41,21 +41,22 @@ public static class SaveService
         return folder;
     }
 
-    /// <summary>
-    /// Where screen recordings go (created if missing): the screenshot folder when the user
-    /// picked one, otherwise Videos\iPrtSc.
-    /// </summary>
+    /// <summary>Where screen recordings go (created if missing): the chosen video folder, otherwise Videos\iPrtSc.</summary>
     public static string DefaultVideoFolder(AppSettings s)
     {
-        var folder = string.IsNullOrWhiteSpace(s.SaveFolder)
-            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "iPrtSc")
-            : s.SaveFolder!;
+        var folder = string.IsNullOrWhiteSpace(s.VideoFolder)
+            ? DefaultVideoFolderPath
+            : s.VideoFolder!;
         try { Directory.CreateDirectory(folder); } catch { /* best effort */ }
         return folder;
     }
 
-    /// <summary>Timestamped name for a screen recording.</summary>
-    public static string DefaultVideoFileName() => $"iPrtSc_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.mp4";
+    /// <summary>Videos\iPrtSc, used when no video folder is chosen.</summary>
+    public static string DefaultVideoFolderPath =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "iPrtSc");
+
+    /// <summary>Timestamped name for a screen recording (".mp4" or ".gif").</summary>
+    public static string DefaultVideoFileName(string extension = ".mp4") => $"iPrtSc_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}{extension}";
 
     /// <summary>Suggested timestamped file name with the configured default extension.</summary>
     public static string DefaultFileName(AppSettings s)

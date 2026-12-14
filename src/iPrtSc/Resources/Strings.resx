@@ -457,9 +457,6 @@
   <data name="Balloon_VideoCopied" xml:space="preserve">
     <value>Video copied. Also saved: {0}</value>
   </data>
-  <data name="Overlay_RecordLabel" xml:space="preserve">
-    <value>Record</value>
-  </data>
   <data name="Trim_New" xml:space="preserve">
     <value>New</value>
   </data>
@@ -474,5 +471,59 @@
   </data>
   <data name="Trim_RetakeConfirm" xml:space="preserve">
     <value>Discard this take and record again?</value>
+  </data>
+  <data name="Tray_Menu_Record" xml:space="preserve">
+    <value>Record video</value>
+  </data>
+  <data name="Tray_Menu_StopRecording" xml:space="preserve">
+    <value>Stop recording</value>
+  </data>
+  <data name="Recording_SystemAudio" xml:space="preserve">
+    <value>System sound</value>
+  </data>
+  <data name="Recording_Microphone" xml:space="preserve">
+    <value>Microphone</value>
+  </data>
+  <data name="Trim_SaveGif" xml:space="preserve">
+    <value>Save GIF</value>
+  </data>
+  <data name="Trim_SaveDialog_Gif" xml:space="preserve">
+    <value>GIF animation</value>
+  </data>
+  <data name="Settings_Hotkey_Record" xml:space="preserve">
+    <value>Record video</value>
+  </data>
+  <data name="Settings_Hotkey_RecordHelp" xml:space="preserve">
+    <value>Select an area and recording starts after a 3-2-1 countdown. Press again to stop.</value>
+  </data>
+  <data name="Settings_Saving_VideoFolder" xml:space="preserve">
+    <value>Video folder</value>
+  </data>
+  <data name="Settings_Saving_VideoFolderDialogTitle" xml:space="preserve">
+    <value>Choose video folder</value>
+  </data>
+  <data name="Trim_Gif" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Trim_Gif_Tip" xml:space="preserve">
+    <value>Save as GIF (Ctrl+G)</value>
+  </data>
+  <data name="Trim_Gif_Quality" xml:space="preserve">
+    <value>Quality</value>
+  </data>
+  <data name="Trim_Gif_Small" xml:space="preserve">
+    <value>Small</value>
+  </data>
+  <data name="Trim_Gif_Medium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="Trim_Gif_High" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="Trim_Gif_Fps" xml:space="preserve">
+    <value>Frames per second</value>
+  </data>
+  <data name="Trim_Gif_Size" xml:space="preserve">
+    <value>{0} × {1} px</value>
   </data>
 </root>

@@ -79,6 +79,56 @@
         </Style>
 
         <!-- Dark menu, same look as the capture overlay's right-click menu. -->
+        <!-- Segmented choice inside the GIF panel. -->
+        <Style x:Key="Seg" TargetType="RadioButton">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Foreground" Value="#FFB0B0B5"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="bd" Background="Transparent" CornerRadius="5" Padding="6,5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#22FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#FF3A3A40"/>
+                                <Setter Property="Foreground" Value="#FFFFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AccentBtn" TargetType="Button">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Foreground" Value="#FFFFFFFF"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{DynamicResource Accent}" CornerRadius="7" Padding="0,7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.75"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="CtxMenu" TargetType="ContextMenu">
             <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="SnapsToDevicePixels" Value="True"/>
@@ -205,6 +255,42 @@
                                 <Path Style="{StaticResource Icon}" Data="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7 M7 3v4a1 1 0 0 0 1 1h7"/>
                             </Canvas></Viewbox>
                         </Button>
+                        <!-- GIF: opens a small panel to pick size and frame rate. -->
+                        <Button x:Name="GifBtn" Style="{StaticResource Btn}" Width="Auto" Padding="7,0"
+                                ToolTip="{x:Static res:Strings.Trim_Gif_Tip}" Click="OnGif">
+                            <TextBlock Text="{x:Static res:Strings.Trim_Gif}" FontSize="12" FontWeight="SemiBold"
+                                       Margin="7,0" VerticalAlignment="Center"/>
+                        </Button>
+                        <Popup x:Name="GifPopup" PlacementTarget="{Binding ElementName=GifBtn}" Placement="Top"
+                               VerticalOffset="-8" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                            <Border Background="#F0202124" BorderBrush="#26FFFFFF" BorderThickness="1"
+                                    CornerRadius="10" Padding="12" Margin="10" Width="236">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="20" ShadowDepth="3" Opacity="0.55" Color="Black"/>
+                                </Border.Effect>
+                                <StackPanel>
+                                    <TextBlock Text="{x:Static res:Strings.Trim_Gif_Quality}" Foreground="#FFB0B0B5" FontSize="12" Margin="0,0,0,5"/>
+                                    <Border Background="#FF161618" CornerRadius="7" Padding="2">
+                                        <UniformGrid Rows="1">
+                                            <RadioButton x:Name="GifQ0" Style="{StaticResource Seg}" GroupName="gq" Content="{x:Static res:Strings.Trim_Gif_Small}" Checked="OnGifOption"/>
+                                            <RadioButton x:Name="GifQ1" Style="{StaticResource Seg}" GroupName="gq" Content="{x:Static res:Strings.Trim_Gif_Medium}" Checked="OnGifOption"/>
+                                            <RadioButton x:Name="GifQ2" Style="{StaticResource Seg}" GroupName="gq" Content="{x:Static res:Strings.Trim_Gif_High}" Checked="OnGifOption"/>
+                                        </UniformGrid>
+                                    </Border>
+                                    <TextBlock Text="{x:Static res:Strings.Trim_Gif_Fps}" Foreground="#FFB0B0B5" FontSize="12" Margin="0,10,0,5"/>
+                                    <Border Background="#FF161618" CornerRadius="7" Padding="2">
+                                        <UniformGrid Rows="1">
+                                            <RadioButton x:Name="GifF12" Style="{StaticResource Seg}" GroupName="gf" Content="12" Checked="OnGifOption"/>
+                                            <RadioButton x:Name="GifF24" Style="{StaticResource Seg}" GroupName="gf" Content="24" Checked="OnGifOption"/>
+                                        </UniformGrid>
+                                    </Border>
+                                    <TextBlock x:Name="GifSizeText" Foreground="#FF8E8E93" FontSize="12" Margin="0,10,0,10"/>
+                                    <Button Style="{StaticResource AccentBtn}" Click="OnGifSave">
+                                        <TextBlock Text="{x:Static res:Strings.Trim_SaveGif}"/>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </Popup>
                         <Border Width="1" Height="18" Background="#26FFFFFF" Margin="4,0"/>
                         <Button x:Name="DiscardBtn" Style="{StaticResource Btn}" Foreground="#FF9AA0A6"
                                 ToolTip="{x:Static res:Strings.Trim_Discard}" Click="OnDiscard">

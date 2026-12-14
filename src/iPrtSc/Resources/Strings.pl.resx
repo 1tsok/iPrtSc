@@ -457,9 +457,6 @@
   <data name="Balloon_VideoCopied" xml:space="preserve">
     <value>Wideo skopiowane. Zapisano też: {0}</value>
   </data>
-  <data name="Overlay_RecordLabel" xml:space="preserve">
-    <value>Nagraj</value>
-  </data>
   <data name="Trim_New" xml:space="preserve">
     <value>Nowe</value>
   </data>
@@ -474,5 +471,59 @@
   </data>
   <data name="Trim_RetakeConfirm" xml:space="preserve">
     <value>Usunąć to ujęcie i nagrać ponownie?</value>
+  </data>
+  <data name="Tray_Menu_Record" xml:space="preserve">
+    <value>Nagraj wideo</value>
+  </data>
+  <data name="Tray_Menu_StopRecording" xml:space="preserve">
+    <value>Zatrzymaj nagrywanie</value>
+  </data>
+  <data name="Recording_SystemAudio" xml:space="preserve">
+    <value>Dźwięk systemu</value>
+  </data>
+  <data name="Recording_Microphone" xml:space="preserve">
+    <value>Mikrofon</value>
+  </data>
+  <data name="Trim_SaveGif" xml:space="preserve">
+    <value>Zapisz GIF</value>
+  </data>
+  <data name="Trim_SaveDialog_Gif" xml:space="preserve">
+    <value>Animacja GIF</value>
+  </data>
+  <data name="Settings_Hotkey_Record" xml:space="preserve">
+    <value>Nagrywanie wideo</value>
+  </data>
+  <data name="Settings_Hotkey_RecordHelp" xml:space="preserve">
+    <value>Zaznacz obszar, a nagrywanie zacznie się po odliczaniu 3-2-1. Naciśnij ponownie, aby zatrzymać.</value>
+  </data>
+  <data name="Settings_Saving_VideoFolder" xml:space="preserve">
+    <value>Folder wideo</value>
+  </data>
+  <data name="Settings_Saving_VideoFolderDialogTitle" xml:space="preserve">
+    <value>Wybierz folder wideo</value>
+  </data>
+  <data name="Trim_Gif" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Trim_Gif_Tip" xml:space="preserve">
+    <value>Zapisz jako GIF (Ctrl+G)</value>
+  </data>
+  <data name="Trim_Gif_Quality" xml:space="preserve">
+    <value>Jakość</value>
+  </data>
+  <data name="Trim_Gif_Small" xml:space="preserve">
+    <value>Niska</value>
+  </data>
+  <data name="Trim_Gif_Medium" xml:space="preserve">
+    <value>Średnia</value>
+  </data>
+  <data name="Trim_Gif_High" xml:space="preserve">
+    <value>Wysoka</value>
+  </data>
+  <data name="Trim_Gif_Fps" xml:space="preserve">
+    <value>Klatek na sekundę</value>
+  </data>
+  <data name="Trim_Gif_Size" xml:space="preserve">
+    <value>{0} × {1} px</value>
   </data>
 </root>

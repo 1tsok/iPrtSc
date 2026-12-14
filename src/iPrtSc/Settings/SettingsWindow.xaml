@@ -384,6 +384,15 @@
                                 <TextBlock Style="{StaticResource Sub}" Margin="2,6,0,0"
                                            Text="{x:Static res:Strings.Settings_Hotkey_FullScreenHelp}"/>
 
+                                <TextBlock Style="{StaticResource Label}" Text="{x:Static res:Strings.Settings_Hotkey_Record}" Margin="0,14,0,6"/>
+                                <Button x:Name="RecordHotkeyButton" Style="{StaticResource FieldBtn}"
+                                        PreviewKeyDown="OnRecordHotkeyKeyDown" PreviewKeyUp="OnRecordHotkeyKeyUp"
+                                        PreviewMouseLeftButtonDown="OnRecordHotkeyClick"
+                                        GotFocus="OnRecordHotkeyFocus" LostFocus="OnRecordHotkeyBlur"
+                                        />
+                                <TextBlock Style="{StaticResource Sub}" Margin="2,6,0,0"
+                                           Text="{x:Static res:Strings.Settings_Hotkey_RecordHelp}"/>
+
                                 <TextBlock Style="{StaticResource Label}" Text="{x:Static res:Strings.Settings_Hotkey_History}" Margin="0,14,0,6"/>
                                 <Button x:Name="HistoryHotkeyButton" Style="{StaticResource FieldBtn}"
                                         PreviewKeyDown="OnHistoryHotkeyKeyDown" PreviewKeyUp="OnHistoryHotkeyKeyUp"
@@ -409,6 +418,10 @@
 
                                 <TextBlock Style="{StaticResource Label}" Text="{x:Static res:Strings.Settings_Saving_Folder}" Margin="0,0,0,6"/>
                                 <Button x:Name="FolderButton" Style="{StaticResource FieldBtn}" Click="OnBrowseFolder"
+                                        Content="…" Margin="0,0,0,12"/>
+
+                                <TextBlock Style="{StaticResource Label}" Text="{x:Static res:Strings.Settings_Saving_VideoFolder}" Margin="0,0,0,6"/>
+                                <Button x:Name="VideoFolderButton" Style="{StaticResource FieldBtn}" Click="OnBrowseVideoFolder"
                                         Content="…" Margin="0,0,0,12"/>
 
                                 <TextBlock Style="{StaticResource Label}" Text="{x:Static res:Strings.Settings_Saving_Format}" Margin="0,0,0,6"/>
