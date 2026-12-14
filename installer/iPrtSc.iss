@@ -28,8 +28,9 @@ AppSupportURL=https://github.com/1tsok/iPrtSc/issues
 AppUpdatesURL=https://github.com/1tsok/iPrtSc/releases
 VersionInfoVersion={#MyAppVersion}
 
-; Self-contained .NET 8 supports Windows 10 1607+; refuse older systems upfront.
-MinVersion=10.0.14393
+; Screen recording (Windows.Graphics.Capture, capture exclusion) needs Windows 10 2004+;
+; refuse older systems upfront.
+MinVersion=10.0.19041
 
 ; A running instance is closed by our own taskkill in [Code] (the app lives in
 ; the tray with no closable window, so Restart Manager's graceful close never

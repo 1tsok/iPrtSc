@@ -1,0 +1,90 @@
+using System;
+using System.IO;
+using System.Threading.Tasks;
+using Windows.Media.Editing;
+using Windows.Media.MediaProperties;
+using Windows.Media.Transcoding;
+using Windows.Storage;
+
+namespace iPrtSc.Recording;
+
+/// <summary>Writes a finished recording to its destination, cut to the kept range if needed.</summary>
+internal static class VideoExport
+{
+    /// <summary>Trims closer than this to an end count as "no trim" (no re-encode).</summary>
+    private static readonly TimeSpan Slack = TimeSpan.FromMilliseconds(50);
+
+    public static bool IsTrimmed(TimeSpan start, TimeSpan end, TimeSpan duration) =>
+        start > Slack || end < duration - Slack;
+
+    /// <summary>A still of the video's first frame (for the history tile) and its length.</summary>
+    public static async Task<(System.Windows.Media.Imaging.BitmapSource still, TimeSpan duration)> StillAsync(string path)
+    {
+        var file = await StorageFile.GetFileFromPathAsync(path);
+        var clip = await MediaClip.CreateFromFileAsync(file);
+        var composition = new MediaComposition();
+        composition.Clips.Add(clip);
+        var props = clip.GetVideoEncodingProperties();
+        // Twice the tile width is plenty; keep the aspect ratio.
+        int w = (int)Math.Min(props.Width, 448);
+        int h = (int)Math.Max(1, props.Height * w / Math.Max(1, props.Width));
+        using var stream = await composition.GetThumbnailAsync(TimeSpan.Zero, w, h, VideoFramePrecision.NearestFrame);
+        using var net = stream.AsStreamForRead();
+        var bmp = new System.Windows.Media.Imaging.BitmapImage();
+        bmp.BeginInit();
+        bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+        bmp.StreamSource = net;
+        bmp.EndInit();
+        bmp.Freeze();
+        return (bmp, clip.OriginalDuration);
+    }
+
+    /// <summary>
+    /// Moves <paramref name="source"/> to <paramref name="target"/>, or, when a range was cut,
+    /// re-encodes just that range there (MediaComposition, frame-accurate). The source is
+    /// left in place; the caller owns it.
+    /// </summary>
+    public static async Task SaveAsync(string source, string target, TimeSpan start, TimeSpan end,
+                                       TimeSpan duration, IProgress<int>? progress = null)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+
+        if (!IsTrimmed(start, end, duration))
+        {
+            File.Copy(source, target, overwrite: true);
+            return;
+        }
+
+        var src = await StorageFile.GetFileFromPathAsync(source);
+        var clip = await MediaClip.CreateFromFileAsync(src);
+        clip.TrimTimeFromStart = start;
+        clip.TrimTimeFromEnd = clip.OriginalDuration - end;
+        var composition = new MediaComposition();
+        composition.Clips.Add(clip);
+
+        // MediaComposition wants a complete profile (a bare one fails with
+        // MF_E_ATTRIBUTENOTFOUND): start from the stock MP4 template, then apply our
+        // screen-content video settings. The sound track, when the recording has one, is re-encoded as AAC.
+        var props = clip.GetVideoEncodingProperties();
+        bool hasAudio = clip.EmbeddedAudioTracks.Count > 0;
+        var ourProfile = ScreenRecorder.BuildProfile((int)props.Width, (int)props.Height, hasAudio);
+        var profile = MediaEncodingProfile.CreateMp4(VideoEncodingQuality.Auto);
+        var ours = ourProfile.Video;
+        profile.Video.Width = ours.Width;
+        profile.Video.Height = ours.Height;
+        profile.Video.Bitrate = ours.Bitrate;
+        profile.Video.FrameRate.Numerator = ours.FrameRate.Numerator;
+        profile.Video.FrameRate.Denominator = ours.FrameRate.Denominator;
+        profile.Video.PixelAspectRatio.Numerator = 1;
+        profile.Video.PixelAspectRatio.Denominator = 1;
+        profile.Audio = ourProfile.Audio;
+
+        var folder = await StorageFolder.GetFolderFromPathAsync(Path.GetDirectoryName(target)!);
+        var file = await folder.CreateFileAsync(Path.GetFileName(target), CreationCollisionOption.ReplaceExisting);
+        var op = composition.RenderToFileAsync(file, MediaTrimmingPreference.Precise, profile);
+        if (progress != null) op.Progress = (_, p) => progress.Report((int)Math.Round(p));
+        var result = await op;
+        if (result != TranscodeFailureReason.None)
+            throw new InvalidOperationException($"Trim failed: {result}.");
+    }
+}

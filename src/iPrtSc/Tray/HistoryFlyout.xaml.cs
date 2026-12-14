@@ -82,8 +82,21 @@ public partial class HistoryFlyout : Window
                 Child = grid,
                 ToolTip = $"{Path.GetFileName(path)}\n{File.GetLastWriteTime(path):g}"
             };
-            tile.MouseLeftButtonUp += (_, _) => Copy(path, flash);
-            tile.MouseRightButtonUp += (_, _) => Open(path, flash);
+            var video = HistoryService.VideoOf(path);
+            if (video is { } v)
+            {
+                // A recording: the tile is its still; the actions use the video itself.
+                tile.ToolTip = $"{Path.GetFileName(v.path)}\n{File.GetLastWriteTime(path):g}";
+                grid.Children.Insert(1, BuildVideoBadge(v.duration));
+                grid.Children.Insert(2, BuildFormatBadge(v.path));
+                tile.MouseLeftButtonUp += (_, _) => CopyFile(v.path, flash);
+                tile.MouseRightButtonUp += (_, _) => Open(v.path, flash);
+            }
+            else
+            {
+                tile.MouseLeftButtonUp += (_, _) => Copy(path, flash);
+                tile.MouseRightButtonUp += (_, _) => Open(path, flash);
+            }
 
             ThumbHost.Children.Add(tile);
         }
@@ -189,16 +202,22 @@ public partial class HistoryFlyout : Window
             try { DragMove(); } catch { /* mouse already released — ignore */ }
     }
 
-    private void OnOpenFolder(object sender, RoutedEventArgs e)
+    /// <summary>Where recordings are saved (set by the app; the settings' video folder).</summary>
+    public string VideoFolder { get; init; } = SaveService.DefaultVideoFolderPath;
+
+    private void OnOpenFolder(object sender, RoutedEventArgs e) => OpenFolder(HistoryService.HistoryFolder);
+    private void OnOpenVideoFolder(object sender, RoutedEventArgs e) => OpenFolder(VideoFolder);
+
+    private void OpenFolder(string folder)
     {
         try
         {
-            Directory.CreateDirectory(HistoryService.HistoryFolder);
+            Directory.CreateDirectory(folder);
             // Pass the path as an argument rather than ShellExecuting the folder directly:
             // the latter can race the shell namespace on a just-created folder.
-            System.Diagnostics.Process.Start("explorer.exe", $"\"{HistoryService.HistoryFolder}\"");
+            System.Diagnostics.Process.Start("explorer.exe", $"\"{folder}\"");
         }
-        catch (Exception ex) { Logger.Log("HistoryFlyout.OnOpenFolder", ex); }
+        catch (Exception ex) { Logger.Log("HistoryFlyout.OpenFolder", ex); }
         DismissUnlessPinned();
     }
 
@@ -243,6 +262,79 @@ public partial class HistoryFlyout : Window
         flash.Play(Strings.History_Flash_Copied, CheckIcon, FlashColor);
         DismissAfterFlash();
     }
+
+    /// <summary>Copies a recording as a file (pastes into chats, mail and Explorer).</summary>
+    private void CopyFile(string path, TileFlash flash)
+    {
+        _holdOpen = true;
+        bool ok = File.Exists(path);
+        if (ok)
+            try { ClipboardService.CopyFile(path); }
+            catch (Exception ex) { Logger.Log("HistoryFlyout.CopyFile", ex); ok = false; }
+        if (!ok)
+        {
+            _holdOpen = false;
+            flash.Play(Strings.History_Flash_CopyFailed, ErrorIcon, ErrorColor);   // moved or deleted since
+            return;
+        }
+        flash.Play(Strings.History_Flash_Copied, CheckIcon, FlashColor);
+        DismissAfterFlash();
+    }
+
+    /// <summary>Marks a tile as a recording: a play sign and its length in the corner.</summary>
+    private static UIElement BuildVideoBadge(TimeSpan duration)
+    {
+        var play = new Shapes.Path
+        {
+            Data = Geometry.Parse("M0 0 L7 4.5 L0 9 Z"),
+            Fill = Brushes.White,
+            Width = 7,
+            Height = 9,
+            Stretch = Stretch.Fill,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Children = { play } };
+        if (duration > TimeSpan.Zero)
+            row.Children.Add(new TextBlock
+            {
+                Text = duration.TotalHours >= 1 ? duration.ToString(@"h\:mm\:ss") : duration.ToString(@"m\:ss"),
+                Foreground = Brushes.White,
+                FontSize = 10.5,
+                FontWeight = FontWeights.SemiBold,
+                Margin = new Thickness(5, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center
+            });
+        return new Border
+        {
+            Background = new SolidColorBrush(Color.FromArgb(0xB8, 0x10, 0x10, 0x12)),
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(6, 2, 6, 2),
+            Margin = new Thickness(5),
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Bottom,
+            IsHitTestVisible = false,
+            Child = row
+        };
+    }
+
+    /// <summary>The file format ("MP4", "GIF") in the top-left corner of a recording's tile.</summary>
+    private static UIElement BuildFormatBadge(string videoPath) => new Border
+    {
+        Background = new SolidColorBrush(Color.FromArgb(0xB8, 0x10, 0x10, 0x12)),
+        CornerRadius = new CornerRadius(4),
+        Padding = new Thickness(5, 1, 5, 1),
+        Margin = new Thickness(5),
+        HorizontalAlignment = HorizontalAlignment.Left,
+        VerticalAlignment = VerticalAlignment.Top,
+        IsHitTestVisible = false,
+        Child = new TextBlock
+        {
+            Text = Path.GetExtension(videoPath).TrimStart('.').ToUpperInvariant(),
+            Foreground = Brushes.White,
+            FontSize = 10,
+            FontWeight = FontWeights.SemiBold
+        }
+    };
 
     /// <summary>Lets the confirmation flash play out before an unpinned flyout closes.</summary>
     private void DismissAfterFlash()
@@ -311,5 +403,15 @@ public partial class HistoryFlyout : Window
         if (_closing) return;
         _closing = true;
         Close();
+    }
+
+    /// <summary>
+    /// Also covers a Close() from outside (e.g. the app replacing the flyout): the focus loss
+    /// that follows must not try to close the window a second time.
+    /// </summary>
+    protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+    {
+        _closing = true;
+        base.OnClosing(e);
     }
 }

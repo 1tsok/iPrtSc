@@ -20,6 +20,7 @@ public sealed class HotkeyManager : IDisposable
     private const int HistoryId = 0x4954;
     private const int QuickCopyId = 0x4955;
     private const int FullScreenId = 0x4956;
+    private const int RecordId = 0x4957;
 
     private readonly HwndSource _src;
 
@@ -27,6 +28,7 @@ public sealed class HotkeyManager : IDisposable
     public event Action? HistoryPressed;
     public event Action? QuickCopyPressed;
     public event Action? FullScreenPressed;
+    public event Action? RecordPressed;
 
     public HotkeyManager()
     {
@@ -69,6 +71,10 @@ public sealed class HotkeyManager : IDisposable
     /// <summary>Registers the Copy full screen hotkey if one is set; see <see cref="RegisterQuickCopy"/>.</summary>
     public bool RegisterFullScreen(AppSettings s) =>
         RegisterOptional(FullScreenId, s.FullScreenHotkeyKey, s.FullScreenHotkeyModifiers);
+
+    /// <summary>Registers the Record hotkey if one is set; see <see cref="RegisterQuickCopy"/>.</summary>
+    public bool RegisterRecord(AppSettings s) =>
+        RegisterOptional(RecordId, s.RecordHotkeyKey, s.RecordHotkeyModifiers);
 
     private bool RegisterOptional(int id, string keyName, string modifiers)
     {
@@ -113,6 +119,7 @@ public sealed class HotkeyManager : IDisposable
         NativeMethods.UnregisterHotKey(_src.Handle, HistoryId);
         NativeMethods.UnregisterHotKey(_src.Handle, QuickCopyId);
         NativeMethods.UnregisterHotKey(_src.Handle, FullScreenId);
+        NativeMethods.UnregisterHotKey(_src.Handle, RecordId);
         Logger.Log("HotkeyManager.UnregisterAll");
     }
 
@@ -143,6 +150,12 @@ public sealed class HotkeyManager : IDisposable
             {
                 Logger.Log("WM_HOTKEY received (Full screen).");
                 FullScreenPressed?.Invoke();
+                handled = true;
+            }
+            else if (id == RecordId)
+            {
+                Logger.Log("WM_HOTKEY received (Record).");
+                RecordPressed?.Invoke();
                 handled = true;
             }
         }

@@ -100,6 +100,36 @@
             </Setter>
         </Style>
 
+        <!-- Quiet text action (e.g. reset), accent-coloured, underlined on hover. -->
+        <Style x:Key="LinkBtn" TargetType="Button">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent" Padding="2,4">
+                            <ContentPresenter x:Name="cp"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Opacity" Value="0.8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Small group heading inside a card ("Screenshots", "Videos"). -->
+        <Style x:Key="GroupHead" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource Fg2}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+
         <Style x:Key="FieldBtn" TargetType="Button">
             <Setter Property="Foreground" Value="{StaticResource Fg}"/>
             <Setter Property="Background" Value="{StaticResource Field}"/>
@@ -384,12 +414,31 @@
                                 <TextBlock Style="{StaticResource Sub}" Margin="2,6,0,0"
                                            Text="{x:Static res:Strings.Settings_Hotkey_FullScreenHelp}"/>
 
+                                <TextBlock Style="{StaticResource Label}" Text="{x:Static res:Strings.Settings_Hotkey_Record}" Margin="0,14,0,6"/>
+                                <Button x:Name="RecordHotkeyButton" Style="{StaticResource FieldBtn}"
+                                        PreviewKeyDown="OnRecordHotkeyKeyDown" PreviewKeyUp="OnRecordHotkeyKeyUp"
+                                        PreviewMouseLeftButtonDown="OnRecordHotkeyClick"
+                                        GotFocus="OnRecordHotkeyFocus" LostFocus="OnRecordHotkeyBlur"
+                                        />
+                                <TextBlock Style="{StaticResource Sub}" Margin="2,6,0,0"
+                                           Text="{x:Static res:Strings.Settings_Hotkey_RecordHelp}"/>
+
                                 <TextBlock Style="{StaticResource Label}" Text="{x:Static res:Strings.Settings_Hotkey_History}" Margin="0,14,0,6"/>
                                 <Button x:Name="HistoryHotkeyButton" Style="{StaticResource FieldBtn}"
                                         PreviewKeyDown="OnHistoryHotkeyKeyDown" PreviewKeyUp="OnHistoryHotkeyKeyUp"
                                         PreviewMouseLeftButtonDown="OnHistoryHotkeyClick"
                                         GotFocus="OnHistoryHotkeyFocus" LostFocus="OnHistoryHotkeyBlur"
                                         />
+
+                                <Button Style="{StaticResource LinkBtn}" HorizontalAlignment="Right" Margin="0,14,0,0"
+                                        Click="OnResetHotkeys">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="M9 14 4 9l5-5 M4 9h10.5a5.5 5.5 0 0 1 0 11H11" Stroke="{DynamicResource Accent}"
+                                              StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                              Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                        <TextBlock Text="{x:Static res:Strings.Settings_Hotkeys_Reset}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -407,6 +456,8 @@
                                     <CheckBox x:Name="AskWhereSwitch" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right"/>
                                 </Grid>
 
+                                <!-- Screenshots: folder and image format together; videos apart below. -->
+                                <TextBlock Style="{StaticResource GroupHead}" Text="{x:Static res:Strings.Settings_Saving_Screenshots}"/>
                                 <TextBlock Style="{StaticResource Label}" Text="{x:Static res:Strings.Settings_Saving_Folder}" Margin="0,0,0,6"/>
                                 <Button x:Name="FolderButton" Style="{StaticResource FieldBtn}" Click="OnBrowseFolder"
                                         Content="…" Margin="0,0,0,12"/>
@@ -419,6 +470,12 @@
                                         <RadioButton x:Name="FmtJpg" Style="{StaticResource Segment}" GroupName="fmt" Content="JPEG"/>
                                     </StackPanel>
                                 </Border>
+
+                                <Border Height="1" Background="{StaticResource Stroke}" Margin="0,16,0,14"/>
+                                <TextBlock Style="{StaticResource GroupHead}" Text="{x:Static res:Strings.Settings_Saving_Videos}"/>
+                                <TextBlock Style="{StaticResource Label}" Text="{x:Static res:Strings.Settings_Saving_Folder}" Margin="0,0,0,6"/>
+                                <Button x:Name="VideoFolderButton" Style="{StaticResource FieldBtn}" Click="OnBrowseVideoFolder"
+                                        Content="…"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>

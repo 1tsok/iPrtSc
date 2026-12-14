@@ -37,6 +37,45 @@ public static class HistoryService
         catch (Exception ex) { Logger.Log("HistoryService.Archive", ex); }
     }
 
+    /// <summary>Sidecar next to a video's still: the video's path and its length.</summary>
+    private const string VideoSidecar = ".video";
+
+    /// <summary>
+    /// Adds a screen recording to the history: a PNG still of it (shown as the tile) plus a
+    /// small sidecar pointing at the saved video, which stays where the user saved it.
+    /// </summary>
+    public static void ArchiveVideo(string videoPath, BitmapSource still, TimeSpan duration, AppSettings s)
+    {
+        if (s.HistoryRetentionDays <= 0) return;
+        try
+        {
+            Directory.CreateDirectory(HistoryFolder);
+            var path = UniquePath("_video");
+            var enc = new PngBitmapEncoder();
+            enc.Frames.Add(BitmapFrame.Create(still));
+            using (var fs = File.Create(path)) enc.Save(fs);
+            File.WriteAllLines(path + VideoSidecar, new[] { videoPath, duration.Ticks.ToString() });
+        }
+        catch (Exception ex) { Logger.Log("HistoryService.ArchiveVideo", ex); }
+    }
+
+    /// <summary>
+    /// For a history tile that stands for a recording: the video's path and length; null for a
+    /// screenshot.
+    /// </summary>
+    public static (string path, TimeSpan duration)? VideoOf(string tilePath)
+    {
+        try
+        {
+            var sidecar = tilePath + VideoSidecar;
+            if (!File.Exists(sidecar)) return null;
+            var lines = File.ReadAllLines(sidecar);
+            long.TryParse(lines.Length > 1 ? lines[1] : "0", out long ticks);
+            return (lines[0], TimeSpan.FromTicks(ticks));
+        }
+        catch { return null; }
+    }
+
     /// <summary>Deletes history files older than <paramref name="days"/>. No-op when disabled.</summary>
     public static void Prune(int days)
     {
@@ -49,7 +88,8 @@ public static class HistoryService
             {
                 try
                 {
-                    if (IsImage(file) && File.GetLastWriteTime(file) < cutoff)
+                    bool ours = IsImage(file) || file.EndsWith(VideoSidecar, StringComparison.OrdinalIgnoreCase);
+                    if (ours && File.GetLastWriteTime(file) < cutoff)
                         File.Delete(file);
                 }
                 catch { /* skip locked / in-use files */ }
@@ -79,9 +119,9 @@ public static class HistoryService
         }
     }
 
-    private static string UniquePath()
+    private static string UniquePath(string suffix = "")
     {
-        var stamp = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
+        var stamp = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss") + suffix;
         var path = Path.Combine(HistoryFolder, $"iPrtSc_{stamp}.png");
         int n = 1;
         while (File.Exists(path)) // two captures in the same second

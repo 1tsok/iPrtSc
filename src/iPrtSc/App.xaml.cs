@@ -86,6 +86,7 @@ public partial class App : Application
         _hotkey.HistoryPressed += OnHistoryHotkeyPressed;
         _hotkey.QuickCopyPressed += OnQuickCopyHotkeyPressed;
         _hotkey.FullScreenPressed += OnFullScreenHotkeyPressed;
+        _hotkey.RecordPressed += OnRecordHotkeyPressed;
 
         bool ok = _hotkey.RegisterCapture(_settings);
         Logger.Log($"RegisterHotKey({_settings.HotkeyDisplay}) => {ok}");
@@ -106,12 +107,23 @@ public partial class App : Application
         Logger.Log($"RegisterFullScreenHotKey({_settings.FullScreenHotkeyDisplay}) => {fullOk}");
         if (!fullOk)
             WarnHotkeyFailed(_settings.FullScreenHotkeyDisplay);
+
+        bool recOk = _hotkey.RegisterRecord(_settings);
+        Logger.Log($"RegisterRecordHotKey({_settings.RecordHotkeyDisplay}) => {recOk}");
+        if (!recOk)
+            WarnHotkeyFailed(_settings.RecordHotkeyDisplay);
     }
 
     private void WarnHotkeyFailed(string display) =>
         _tray.ShowBalloonTip(3500, "iPrtSc",
             string.Format(Strings.Balloon_HotkeyFailed, display),
             Forms.ToolTipIcon.Warning);
+
+    private void OnRecordHotkeyPressed()
+    {
+        Logger.Log("Record hotkey pressed.");
+        BeginCapture(record: true, quickRecord: true);   // "quick video", like quick copy
+    }
 
     private void OnHotkeyPressed()
     {
@@ -173,6 +185,14 @@ public partial class App : Application
         menu.AddItem(Strings.Tray_Menu_Capture, _settings.HotkeyDisplay, () => BeginCapture());
         if (!string.IsNullOrWhiteSpace(_settings.QuickCopyHotkeyKey))
             menu.AddItem(Strings.Tray_Menu_QuickCopy, _settings.QuickCopyHotkeyDisplay, () => BeginCapture(quickCopy: true));
+        if (_recording != null)
+            menu.AddItem(Strings.Tray_Menu_StopRecording, _settings.RecordHotkeyDisplay, () => _ = _recording?.StopAsync());
+        else if (Recording.ScreenRecorder.IsSupported())
+        {
+            menu.AddItem(Strings.Tray_Menu_Record, "", () => BeginCapture(record: true));
+            if (!string.IsNullOrWhiteSpace(_settings.RecordHotkeyKey))
+                menu.AddItem(Strings.Tray_Menu_QuickVideo, _settings.RecordHotkeyDisplay, () => BeginCapture(record: true, quickRecord: true));
+        }
         if (_settings.HistoryRetentionDays > 0)
             menu.AddItem(Strings.Tray_Menu_History, _settings.HistoryHotkeyDisplay, ShowHistoryFlyout);
         menu.AddItem(Strings.Tray_Menu_Settings, "", OpenSettings);
@@ -191,7 +211,7 @@ public partial class App : Application
         {
             _historyFlyout?.Close();
             var files = HistoryService.Recent(12);
-            var fly = new HistoryFlyout(files, _settings.AccentColor);
+            var fly = new HistoryFlyout(files, _settings.AccentColor) { VideoFolder = SaveService.DefaultVideoFolder(_settings) };
             fly.Closed += (_, _) => { if (ReferenceEquals(_historyFlyout, fly)) _historyFlyout = null; };
             _historyFlyout = fly;
             fly.ShowAtCursor();
@@ -336,6 +356,7 @@ public partial class App : Application
             bool histOk = _hotkey.RegisterHistory(_settings);
             bool quickOk = _hotkey.RegisterQuickCopy(_settings);
             bool fullOk = _hotkey.RegisterFullScreen(_settings);
+            bool recOk = _hotkey.RegisterRecord(_settings);
             Logger.Log($"Settings closed. Re-register capture({_settings.HotkeyDisplay})={ok} " +
                        $"history({_settings.HistoryHotkeyDisplay})={histOk} " +
                        $"quick({_settings.QuickCopyHotkeyDisplay})={quickOk} " +
@@ -345,6 +366,7 @@ public partial class App : Application
             if (!histOk) WarnHotkeyFailed(_settings.HistoryHotkeyDisplay);
             if (!quickOk) WarnHotkeyFailed(_settings.QuickCopyHotkeyDisplay);
             if (!fullOk) WarnHotkeyFailed(_settings.FullScreenHotkeyDisplay);
+            if (!recOk) WarnHotkeyFailed(_settings.RecordHotkeyDisplay);
         }
     }
 
@@ -392,8 +414,45 @@ public partial class App : Application
         }
     }
 
-    private void BeginCapture(bool quickCopy = false)
+    // ===== Screen recording =====
+    private Recording.RecordingSession? _recording;
+
+    /// <summary>Starts recording a region picked in the capture overlay.</summary>
+    private async void StartRecording(System.Drawing.Rectangle region)
     {
+        if (_recording != null) return;
+        var session = new Recording.RecordingSession(_settings);
+        _recording = session;
+        session.Saved += (path, copied) =>
+            _tray.ShowBalloonTip(3000, "iPrtSc",
+                string.Format(copied ? Strings.Balloon_VideoCopied : Strings.Balloon_VideoSaved, path),
+                Forms.ToolTipIcon.Info);
+        session.Failed += _ =>
+            _tray.ShowBalloonTip(4000, "iPrtSc", Strings.Balloon_RecordFailed, Forms.ToolTipIcon.Warning);
+        session.Ended += () => { if (ReferenceEquals(_recording, session)) _recording = null; };
+        // "New" in the trim view: record the same area again, or pick a new one first.
+        session.RetakeRequested += async area =>
+        {
+            if (area is { } same) { StartRecording(same); return; }
+            // The frozen shot must not catch the trim view on its way out.
+            await Task.Delay(150);
+            BeginCapture(record: true);
+        };
+
+        // Let the desktop compositor drop the frozen overlay before the first live frame.
+        await Task.Delay(150);
+        await session.StartAsync(region);
+    }
+
+    private void BeginCapture(bool quickCopy = false, bool record = false, bool quickRecord = false)
+    {
+        // While recording, the capture hotkey (or a tray click) stops and saves instead.
+        if (_recording != null)
+        {
+            _ = _recording.StopAsync();
+            return;
+        }
+
         if (_overlay != null)
         {
             Logger.Log("BeginCapture skipped: overlay already open.");
@@ -406,11 +465,13 @@ public partial class App : Application
             var cap = ScreenCapture.CaptureVirtualScreen();
             Logger.Log($"Captured {cap.bounds.Width}x{cap.bounds.Height} at ({cap.bounds.Left},{cap.bounds.Top}).");
 
-            _overlay = new OverlayWindow(cap.bmp, cap.src, cap.bounds, _settings, quickCopy);
+            _overlay = new OverlayWindow(cap.bmp, cap.src, cap.bounds, _settings, quickCopy, record, quickRecord);
             _overlay.Saved += path =>
                 _tray.ShowBalloonTip(2500, "iPrtSc", string.Format(Strings.Balloon_Saved, path), Forms.ToolTipIcon.Info);
             _overlay.TextCopied += _ =>
                 _tray.ShowBalloonTip(2000, "iPrtSc", Strings.Balloon_TextCopied, Forms.ToolTipIcon.Info);
+            _overlay.RecordRequested += StartRecording;
+            Recording.ScreenRecorder.WarmUp();   // once per run, in the background
             _overlay.Closed += (_, _) =>
             {
                 cap.bmp.Dispose();

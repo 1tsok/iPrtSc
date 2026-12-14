@@ -371,4 +371,166 @@ public static class Strings
 
     /// <summary>Buy me a coffee ☕</summary>
     public static string About_Coffee => Manager.GetString("About_Coffee", Culture) ?? "About_Coffee";
+
+    /// <summary>Record video</summary>
+    public static string Overlay_Tool_Record => Manager.GetString("Overlay_Tool_Record", Culture) ?? "Overlay_Tool_Record";
+
+    /// <summary>Stop and save</summary>
+    public static string Recording_Stop => Manager.GetString("Recording_Stop", Culture) ?? "Recording_Stop";
+
+    /// <summary>Discard</summary>
+    public static string Recording_Discard => Manager.GetString("Recording_Discard", Culture) ?? "Recording_Discard";
+
+    /// <summary>Video saved: {0}</summary>
+    public static string Balloon_VideoSaved => Manager.GetString("Balloon_VideoSaved", Culture) ?? "Balloon_VideoSaved";
+
+    /// <summary>Couldn&apos;t record the screen. Details are in the log.</summary>
+    public static string Balloon_RecordFailed => Manager.GetString("Balloon_RecordFailed", Culture) ?? "Balloon_RecordFailed";
+
+    /// <summary>Esc: cancel · Space: start now</summary>
+    public static string Countdown_Hint => Manager.GetString("Countdown_Hint", Culture) ?? "Countdown_Hint";
+
+    /// <summary>Play (Space)</summary>
+    public static string Trim_Play => Manager.GetString("Trim_Play", Culture) ?? "Trim_Play";
+
+    /// <summary>Pause (Space)</summary>
+    public static string Trim_Pause => Manager.GetString("Trim_Pause", Culture) ?? "Trim_Pause";
+
+    /// <summary>Copy video (Enter)</summary>
+    public static string Trim_Copy => Manager.GetString("Trim_Copy", Culture) ?? "Trim_Copy";
+
+    /// <summary>Save (Ctrl+S)</summary>
+    public static string Trim_Save => Manager.GetString("Trim_Save", Culture) ?? "Trim_Save";
+
+    /// <summary>Delete recording (Esc)</summary>
+    public static string Trim_Discard => Manager.GetString("Trim_Discard", Culture) ?? "Trim_Discard";
+
+    /// <summary>Saving… {0}%</summary>
+    public static string Trim_Saving => Manager.GetString("Trim_Saving", Culture) ?? "Trim_Saving";
+
+    /// <summary>MP4 video</summary>
+    public static string Trim_SaveDialog_Video => Manager.GetString("Trim_SaveDialog_Video", Culture) ?? "Trim_SaveDialog_Video";
+
+    /// <summary>Video copied. Also saved: {0}</summary>
+    public static string Balloon_VideoCopied => Manager.GetString("Balloon_VideoCopied", Culture) ?? "Balloon_VideoCopied";
+
+    /// <summary>New</summary>
+    public static string Trim_New => Manager.GetString("Trim_New", Culture) ?? "Trim_New";
+
+    /// <summary>Record again</summary>
+    public static string Trim_New_Tip => Manager.GetString("Trim_New_Tip", Culture) ?? "Trim_New_Tip";
+
+    /// <summary>Same area</summary>
+    public static string Trim_RetakeSame => Manager.GetString("Trim_RetakeSame", Culture) ?? "Trim_RetakeSame";
+
+    /// <summary>Choose another area…</summary>
+    public static string Trim_RetakeOther => Manager.GetString("Trim_RetakeOther", Culture) ?? "Trim_RetakeOther";
+
+    /// <summary>Record video</summary>
+    public static string Tray_Menu_Record => Manager.GetString("Tray_Menu_Record", Culture) ?? "Tray_Menu_Record";
+
+    /// <summary>Stop recording</summary>
+    public static string Tray_Menu_StopRecording => Manager.GetString("Tray_Menu_StopRecording", Culture) ?? "Tray_Menu_StopRecording";
+
+    /// <summary>System sound</summary>
+    public static string Recording_SystemAudio => Manager.GetString("Recording_SystemAudio", Culture) ?? "Recording_SystemAudio";
+
+    /// <summary>Microphone</summary>
+    public static string Recording_Microphone => Manager.GetString("Recording_Microphone", Culture) ?? "Recording_Microphone";
+
+    /// <summary>Save GIF</summary>
+    public static string Trim_SaveGif => Manager.GetString("Trim_SaveGif", Culture) ?? "Trim_SaveGif";
+
+    /// <summary>GIF animation</summary>
+    public static string Trim_SaveDialog_Gif => Manager.GetString("Trim_SaveDialog_Gif", Culture) ?? "Trim_SaveDialog_Gif";
+
+    /// <summary>Choose video folder</summary>
+    public static string Settings_Saving_VideoFolderDialogTitle => Manager.GetString("Settings_Saving_VideoFolderDialogTitle", Culture) ?? "Settings_Saving_VideoFolderDialogTitle";
+
+    /// <summary>GIF</summary>
+    public static string Trim_Gif => Manager.GetString("Trim_Gif", Culture) ?? "Trim_Gif";
+
+    /// <summary>Save as GIF (Ctrl+G)</summary>
+    public static string Trim_Gif_Tip => Manager.GetString("Trim_Gif_Tip", Culture) ?? "Trim_Gif_Tip";
+
+    /// <summary>Quality</summary>
+    public static string Trim_Gif_Quality => Manager.GetString("Trim_Gif_Quality", Culture) ?? "Trim_Gif_Quality";
+
+    /// <summary>Small</summary>
+    public static string Trim_Gif_Small => Manager.GetString("Trim_Gif_Small", Culture) ?? "Trim_Gif_Small";
+
+    /// <summary>Medium</summary>
+    public static string Trim_Gif_Medium => Manager.GetString("Trim_Gif_Medium", Culture) ?? "Trim_Gif_Medium";
+
+    /// <summary>High</summary>
+    public static string Trim_Gif_High => Manager.GetString("Trim_Gif_High", Culture) ?? "Trim_Gif_High";
+
+    /// <summary>Frames per second</summary>
+    public static string Trim_Gif_Fps => Manager.GetString("Trim_Gif_Fps", Culture) ?? "Trim_Gif_Fps";
+
+    /// <summary>{0} × {1} px</summary>
+    public static string Trim_Gif_Size => Manager.GetString("Trim_Gif_Size", Culture) ?? "Trim_Gif_Size";
+
+    /// <summary>Delete</summary>
+    public static string Trim_Confirm_Delete => Manager.GetString("Trim_Confirm_Delete", Culture) ?? "Trim_Confirm_Delete";
+
+    /// <summary>Record again</summary>
+    public static string Trim_Confirm_Retake => Manager.GetString("Trim_Confirm_Retake", Culture) ?? "Trim_Confirm_Retake";
+
+    /// <summary>Delete this recording?</summary>
+    public static string Recording_DiscardConfirm => Manager.GetString("Recording_DiscardConfirm", Culture) ?? "Recording_DiscardConfirm";
+
+    /// <summary>Record</summary>
+    public static string Overlay_Rec_Start => Manager.GetString("Overlay_Rec_Start", Culture) ?? "Overlay_Rec_Start";
+
+    /// <summary>Start recording (Enter)</summary>
+    public static string Overlay_Rec_StartTip => Manager.GetString("Overlay_Rec_StartTip", Culture) ?? "Overlay_Rec_StartTip";
+
+    /// <summary>Screen</summary>
+    public static string Overlay_Rec_Screen => Manager.GetString("Overlay_Rec_Screen", Culture) ?? "Overlay_Rec_Screen";
+
+    /// <summary>Whole screen</summary>
+    public static string Overlay_Rec_ScreenTip => Manager.GetString("Overlay_Rec_ScreenTip", Culture) ?? "Overlay_Rec_ScreenTip";
+
+    /// <summary>Set the frame to this shape</summary>
+    public static string Overlay_Rec_RatioTip => Manager.GetString("Overlay_Rec_RatioTip", Culture) ?? "Overlay_Rec_RatioTip";
+
+    /// <summary>iPrtSc — recording {0}</summary>
+    public static string Trim_WindowTitle => Manager.GetString("Trim_WindowTitle", Culture) ?? "Trim_WindowTitle";
+
+    /// <summary>Quick video</summary>
+    public static string Settings_Hotkey_Record => Manager.GetString("Settings_Hotkey_Record", Culture) ?? "Settings_Hotkey_Record";
+
+    /// <summary>Select an area and release the mouse - the 3-2-1 countdown starts at once, no frame editing. Press again to stop.</summary>
+    public static string Settings_Hotkey_RecordHelp => Manager.GetString("Settings_Hotkey_RecordHelp", Culture) ?? "Settings_Hotkey_RecordHelp";
+
+    /// <summary>Quick video</summary>
+    public static string Tray_Menu_QuickVideo => Manager.GetString("Tray_Menu_QuickVideo", Culture) ?? "Tray_Menu_QuickVideo";
+
+    /// <summary>Delete this recording?</summary>
+    public static string Trim_DiscardTitle => Manager.GetString("Trim_DiscardTitle", Culture) ?? "Trim_DiscardTitle";
+
+    /// <summary>It can&apos;t be restored.</summary>
+    public static string Trim_DiscardText => Manager.GetString("Trim_DiscardText", Culture) ?? "Trim_DiscardText";
+
+    /// <summary>Record again?</summary>
+    public static string Trim_RetakeTitle => Manager.GetString("Trim_RetakeTitle", Culture) ?? "Trim_RetakeTitle";
+
+    /// <summary>This take will be deleted.</summary>
+    public static string Trim_RetakeText => Manager.GetString("Trim_RetakeText", Culture) ?? "Trim_RetakeText";
+
+    /// <summary>History folder</summary>
+    public static string History_FolderHistory => Manager.GetString("History_FolderHistory", Culture) ?? "History_FolderHistory";
+
+    /// <summary>Videos folder</summary>
+    public static string History_FolderVideos => Manager.GetString("History_FolderVideos", Culture) ?? "History_FolderVideos";
+
+    /// <summary>Reset all to defaults</summary>
+    public static string Settings_Hotkeys_Reset => Manager.GetString("Settings_Hotkeys_Reset", Culture) ?? "Settings_Hotkeys_Reset";
+
+    /// <summary>Screenshots</summary>
+    public static string Settings_Saving_Screenshots => Manager.GetString("Settings_Saving_Screenshots", Culture) ?? "Settings_Saving_Screenshots";
+
+    /// <summary>Videos</summary>
+    public static string Settings_Saving_Videos => Manager.GetString("Settings_Saving_Videos", Culture) ?? "Settings_Saving_Videos";
 }

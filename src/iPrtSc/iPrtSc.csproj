@@ -2,7 +2,12 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <!-- The Windows 10/11 SDK projection gives screen recording its WinRT APIs (Windows.Graphics.Capture
+         for frames, MediaTranscoder for hardware H.264). Built against 22621 so Windows 11-only
+         properties (borderless capture, frame-rate cap) are visible; they are feature-checked at run
+         time, and the app still runs from 19041 (Windows 10 2004), which capture itself needs. -->
+    <TargetFramework>net8.0-windows10.0.22621.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <UseWPF>true</UseWPF>
@@ -14,7 +19,7 @@
     <LangVersion>latest</LangVersion>
     <!-- Pixel loops in ScreenCapture write through raw LockBits pointers. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <!-- Strings.resx is the English source of truth; a missing key in any other locale falls back to it. -->
     <NeutralResourcesLanguage>en</NeutralResourcesLanguage>
     <!-- Ship satellite resources only for the UI languages (also trims those of NuGet packages). -->
@@ -40,6 +45,11 @@
          the whole OCR stack adds ~35 MB). The package ships the v5 detector; the East
          Slavic recognition model + dict are bundled below. -->
     <PackageReference Include="RapidOcrNet" Version="2.0.0" />
+    <!-- Thin Direct3D 11 bindings (MIT) for screen recording: the device the capture runs on and
+         the GPU-side crop of each frame to the selected region. -->
+    <PackageReference Include="Vortice.Direct3D11" Version="3.6.2" />
+    <!-- WASAPI capture (MIT) for the recording's sound: system output (loopback) and microphone. -->
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
   </ItemGroup>
 
   <ItemGroup>

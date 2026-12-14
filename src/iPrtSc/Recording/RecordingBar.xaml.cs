@@ -1,0 +1,130 @@
+using System;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Interop;
+using Anim = System.Windows.Media.Animation;
+using Drawing = System.Drawing;
+using Media = System.Windows.Media;
+
+namespace iPrtSc.Recording;
+
+/// <summary>
+/// The floating timer + stop/discard panel shown while recording. It sits just under
+/// the recorded region (above it, or inside it, when there is no room) and is excluded from
+/// capture, so it never shows up in the video even when it overlaps the region.
+/// </summary>
+public partial class RecordingBar : Window
+{
+    private readonly Drawing.Rectangle _region;
+    private readonly Drawing.Rectangle _monitor;
+    private Anim.DoubleAnimation? _blink;
+
+    public event Action? StopClicked;
+    public event Action? DiscardClicked;
+    public event Action<bool>? SystemAudioToggled;
+    public event Action<bool>? MicToggled;
+
+    // Lucide volume-2 / volume-x and mic / mic-off.
+    private const string SpeakerOn = "M11 5 6 9H2v6h4l5 4V5z M15.5 8.5a5 5 0 0 1 0 7 M19 5a10 10 0 0 1 0 14";
+    private const string SpeakerOff = "M11 5 6 9H2v6h4l5 4V5z M22 9l-6 6 M16 9l6 6";
+    private const string MicOnIcon = "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z M19 10v2a7 7 0 0 1-14 0v-2 M12 19v3";
+    private const string MicOffIcon = "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z M19 10v2a7 7 0 0 1-14 0v-2 M12 19v3 M3 3l18 18";
+    private static readonly Media.Brush OnBrush = new Media.SolidColorBrush(Media.Color.FromRgb(0xF1, 0xF1, 0xF1));
+    private static readonly Media.Brush OffBrush = new Media.SolidColorBrush(Media.Color.FromRgb(0x7A, 0x7F, 0x86));
+    private bool _system, _mic;
+
+    public RecordingBar(Drawing.Rectangle region, Drawing.Rectangle monitor)
+    {
+        InitializeComponent();
+        _region = region;
+        _monitor = monitor;
+        Loaded += (_, _) => { Place(); StartBlink(); };
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        RecordingWindows.MakeOverlay(this, clickThrough: false);
+    }
+
+    public void SetElapsed(TimeSpan t) =>
+        TimeText.Text = t.TotalHours >= 1 ? t.ToString(@"h\:mm\:ss") : t.ToString(@"mm\:ss");
+
+    private void StartBlink()
+    {
+        _blink ??= new Anim.DoubleAnimation(1, 0.25, TimeSpan.FromMilliseconds(700))
+        {
+            AutoReverse = true,
+            RepeatBehavior = Anim.RepeatBehavior.Forever
+        };
+        RecDot.BeginAnimation(OpacityProperty, _blink);
+    }
+
+    /// <summary>Centers the panel under the region, in physical pixels.</summary>
+    private void Place()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        NativeMethods.GetWindowRect(hwnd, out var wr);
+        int w = wr.Right - wr.Left, h = wr.Bottom - wr.Top;
+        // The window carries a transparent shadow margin; let it hang over the region edge.
+        int inset = (int)Math.Round(12 * System.Windows.Media.VisualTreeHelper.GetDpi(this).DpiScaleY);
+
+        int x = _region.Left + _region.Width / 2 - w / 2;
+        int y = _region.Bottom + 6 - inset;                       // below
+        if (y + h > _monitor.Bottom) y = _region.Top - h - 6 + inset;   // above
+        if (y < _monitor.Top) y = _region.Bottom - h - 8;          // inside, bottom edge
+        x = Math.Clamp(x, _monitor.Left, Math.Max(_monitor.Left, _monitor.Right - w));
+        y = Math.Clamp(y, _monitor.Top, Math.Max(_monitor.Top, _monitor.Bottom - h));
+
+        NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, x, y, 0, 0,
+            NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE | NativeMethods.SWP_SHOWWINDOW);
+    }
+
+    private void OnDragPanel(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton == MouseButton.Left) DragMove();
+    }
+
+    /// <summary>Shows which sound sources are recorded; hides the microphone when there is none.</summary>
+    public void SetAudio(bool system, bool mic, bool hasMic)
+    {
+        _system = system;
+        _mic = mic;
+        MicBtn.Visibility = hasMic ? Visibility.Visible : Visibility.Collapsed;
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        SystemIcon.Data = Media.Geometry.Parse(_system ? SpeakerOn : SpeakerOff);
+        SystemBtn.Foreground = _system ? OnBrush : OffBrush;
+        MicIcon.Data = Media.Geometry.Parse(_mic ? MicOnIcon : MicOffIcon);
+        MicBtn.Foreground = _mic ? OnBrush : OffBrush;
+    }
+
+    private void OnToggleSystem(object sender, RoutedEventArgs e)
+    {
+        _system = !_system;
+        Refresh();
+        SystemAudioToggled?.Invoke(_system);
+    }
+
+    private void OnToggleMic(object sender, RoutedEventArgs e)
+    {
+        _mic = !_mic;
+        Refresh();
+        MicToggled?.Invoke(_mic);
+    }
+
+    private void OnStop(object sender, RoutedEventArgs e) => StopClicked?.Invoke();
+    /// <summary>'Delete' asks first, right on the bar; recording goes on meanwhile.</summary>
+    private void OnDiscard(object sender, RoutedEventArgs e) => SetAsking(true);
+    private void OnAskCancel(object sender, RoutedEventArgs e) => SetAsking(false);
+    private void OnAskDiscard(object sender, RoutedEventArgs e) => DiscardClicked?.Invoke();
+
+    private void SetAsking(bool on)
+    {
+        AskPanel.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        Controls.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
+    }
+}

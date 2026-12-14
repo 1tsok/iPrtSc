@@ -412,4 +412,166 @@
   <data name="About_Coffee" xml:space="preserve">
     <value>Пригостити кавою ☕</value>
   </data>
+  <data name="Overlay_Tool_Record" xml:space="preserve">
+    <value>Записати відео</value>
+  </data>
+  <data name="Recording_Stop" xml:space="preserve">
+    <value>Зупинити й зберегти</value>
+  </data>
+  <data name="Recording_Discard" xml:space="preserve">
+    <value>Скасувати запис</value>
+  </data>
+  <data name="Balloon_VideoSaved" xml:space="preserve">
+    <value>Відео збережено: {0}</value>
+  </data>
+  <data name="Balloon_RecordFailed" xml:space="preserve">
+    <value>Не вдалося записати екран. Деталі в журналі.</value>
+  </data>
+  <data name="Countdown_Hint" xml:space="preserve">
+    <value>Esc: скасувати · Пробіл: почати зараз</value>
+  </data>
+  <data name="Trim_Play" xml:space="preserve">
+    <value>Відтворити (Пробіл)</value>
+  </data>
+  <data name="Trim_Pause" xml:space="preserve">
+    <value>Пауза (Пробіл)</value>
+  </data>
+  <data name="Trim_Copy" xml:space="preserve">
+    <value>Копіювати відео (Enter)</value>
+  </data>
+  <data name="Trim_Save" xml:space="preserve">
+    <value>Зберегти (Ctrl+S)</value>
+  </data>
+  <data name="Trim_Discard" xml:space="preserve">
+    <value>Видалити запис (Esc)</value>
+  </data>
+  <data name="Trim_Saving" xml:space="preserve">
+    <value>Збереження… {0}%</value>
+  </data>
+  <data name="Trim_SaveDialog_Video" xml:space="preserve">
+    <value>Відео MP4</value>
+  </data>
+  <data name="Balloon_VideoCopied" xml:space="preserve">
+    <value>Відео скопійовано. Також збережено: {0}</value>
+  </data>
+  <data name="Trim_New" xml:space="preserve">
+    <value>Новий</value>
+  </data>
+  <data name="Trim_New_Tip" xml:space="preserve">
+    <value>Записати знову</value>
+  </data>
+  <data name="Trim_RetakeSame" xml:space="preserve">
+    <value>Та сама область</value>
+  </data>
+  <data name="Trim_RetakeOther" xml:space="preserve">
+    <value>Вибрати іншу…</value>
+  </data>
+  <data name="Tray_Menu_Record" xml:space="preserve">
+    <value>Записати відео</value>
+  </data>
+  <data name="Tray_Menu_StopRecording" xml:space="preserve">
+    <value>Зупинити запис</value>
+  </data>
+  <data name="Recording_SystemAudio" xml:space="preserve">
+    <value>Звук системи</value>
+  </data>
+  <data name="Recording_Microphone" xml:space="preserve">
+    <value>Мікрофон</value>
+  </data>
+  <data name="Trim_SaveGif" xml:space="preserve">
+    <value>Зберегти GIF</value>
+  </data>
+  <data name="Trim_SaveDialog_Gif" xml:space="preserve">
+    <value>GIF-анімація</value>
+  </data>
+  <data name="Settings_Saving_VideoFolderDialogTitle" xml:space="preserve">
+    <value>Виберіть теку для відео</value>
+  </data>
+  <data name="Trim_Gif" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Trim_Gif_Tip" xml:space="preserve">
+    <value>Зберегти як GIF (Ctrl+G)</value>
+  </data>
+  <data name="Trim_Gif_Quality" xml:space="preserve">
+    <value>Якість</value>
+  </data>
+  <data name="Trim_Gif_Small" xml:space="preserve">
+    <value>Мала</value>
+  </data>
+  <data name="Trim_Gif_Medium" xml:space="preserve">
+    <value>Середня</value>
+  </data>
+  <data name="Trim_Gif_High" xml:space="preserve">
+    <value>Висока</value>
+  </data>
+  <data name="Trim_Gif_Fps" xml:space="preserve">
+    <value>Кадрів за секунду</value>
+  </data>
+  <data name="Trim_Gif_Size" xml:space="preserve">
+    <value>{0} × {1} px</value>
+  </data>
+  <data name="Trim_Confirm_Delete" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
+  <data name="Trim_Confirm_Retake" xml:space="preserve">
+    <value>Записати знову</value>
+  </data>
+  <data name="Recording_DiscardConfirm" xml:space="preserve">
+    <value>Видалити запис?</value>
+  </data>
+  <data name="Overlay_Rec_Start" xml:space="preserve">
+    <value>Записати</value>
+  </data>
+  <data name="Overlay_Rec_StartTip" xml:space="preserve">
+    <value>Почати запис (Enter)</value>
+  </data>
+  <data name="Overlay_Rec_Screen" xml:space="preserve">
+    <value>Екран</value>
+  </data>
+  <data name="Overlay_Rec_ScreenTip" xml:space="preserve">
+    <value>Увесь екран</value>
+  </data>
+  <data name="Overlay_Rec_RatioTip" xml:space="preserve">
+    <value>Задати рамці ці пропорції</value>
+  </data>
+  <data name="Trim_WindowTitle" xml:space="preserve">
+    <value>iPrtSc — запис {0}</value>
+  </data>
+  <data name="Settings_Hotkey_Record" xml:space="preserve">
+    <value>Швидке відео</value>
+  </data>
+  <data name="Settings_Hotkey_RecordHelp" xml:space="preserve">
+    <value>Виділіть область і відпустіть кнопку миші - одразу почнеться відлік 3-2-1, без редагування рамки. Натисніть ще раз, щоб зупинити.</value>
+  </data>
+  <data name="Tray_Menu_QuickVideo" xml:space="preserve">
+    <value>Швидке відео</value>
+  </data>
+  <data name="Trim_DiscardTitle" xml:space="preserve">
+    <value>Видалити запис?</value>
+  </data>
+  <data name="Trim_DiscardText" xml:space="preserve">
+    <value>Відновити його не вийде.</value>
+  </data>
+  <data name="Trim_RetakeTitle" xml:space="preserve">
+    <value>Записати знову?</value>
+  </data>
+  <data name="Trim_RetakeText" xml:space="preserve">
+    <value>Цей дубль буде видалено.</value>
+  </data>
+  <data name="History_FolderHistory" xml:space="preserve">
+    <value>Тека історії</value>
+  </data>
+  <data name="History_FolderVideos" xml:space="preserve">
+    <value>Тека відео</value>
+  </data>
+  <data name="Settings_Hotkeys_Reset" xml:space="preserve">
+    <value>Скинути всі до стандартних</value>
+  </data>
+  <data name="Settings_Saving_Screenshots" xml:space="preserve">
+    <value>Знімки</value>
+  </data>
+  <data name="Settings_Saving_Videos" xml:space="preserve">
+    <value>Відео</value>
+  </data>
 </root>

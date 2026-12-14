@@ -33,6 +33,9 @@ public partial class SettingsWindow : Window
     private string _quickMods;
     private string _fullKey;     // "" => no Copy full screen hotkey
     private string _fullMods;
+    private string _recKey;
+    private string _recMods;
+    private string? _videoFolder;   // null => Videos\iPrtSc
     private string? _folder;     // null => default
     private string _accent;
 
@@ -54,6 +57,9 @@ public partial class SettingsWindow : Window
         _quickMods = working.QuickCopyHotkeyModifiers;
         _fullKey = working.FullScreenHotkeyKey;
         _fullMods = working.FullScreenHotkeyModifiers;
+        _recKey = working.RecordHotkeyKey;
+        _recMods = working.RecordHotkeyModifiers;
+        _videoFolder = working.VideoFolder;
         _folder = working.SaveFolder;
         _accent = working.AccentColor;
         Resources["Accent"] = ToBrush(_accent); // live-tint the active controls
@@ -62,10 +68,12 @@ public partial class SettingsWindow : Window
         ShowHotkey(HistoryHotkeyButton, _histKey, _histMods);
         ShowHotkey(QuickCopyHotkeyButton, _quickKey, _quickMods);
         ShowHotkey(FullScreenHotkeyButton, _fullKey, _fullMods);
+        ShowHotkey(RecordHotkeyButton, _recKey, _recMods);
         AskWhereSwitch.IsChecked = working.AskWhereToSave;
         CopyOnSaveSwitch.IsChecked = working.CopyToClipboardAlways;
         AutoStartSwitch.IsChecked = working.AutoStart;
         FolderButton.Content = FolderDisplay();
+        VideoFolderButton.Content = VideoFolderDisplay();
 
         bool jpg = working.SaveFormat.Equals("Jpeg", StringComparison.OrdinalIgnoreCase)
                 || working.SaveFormat.Equals("Jpg", StringComparison.OrdinalIgnoreCase);
@@ -210,6 +218,22 @@ public partial class SettingsWindow : Window
 
     /// <summary>The History hotkey only does anything while History is on, so disable its field
     /// (and let it explain itself) whenever retention is set to Off.</summary>
+    /// <summary>Every hotkey back to its default (only Capture has one; the rest are unset).</summary>
+    private void OnResetHotkeys(object sender, RoutedEventArgs e)
+    {
+        var d = new AppSettings();
+        _hkKey = d.HotkeyKey; _hkMods = d.HotkeyModifiers;
+        _histKey = d.HistoryHotkeyKey; _histMods = d.HistoryHotkeyModifiers;
+        _quickKey = d.QuickCopyHotkeyKey; _quickMods = d.QuickCopyHotkeyModifiers;
+        _fullKey = d.FullScreenHotkeyKey; _fullMods = d.FullScreenHotkeyModifiers;
+        _recKey = d.RecordHotkeyKey; _recMods = d.RecordHotkeyModifiers;
+        ShowHotkey(HotkeyButton, _hkKey, _hkMods);
+        ShowHotkey(QuickCopyHotkeyButton, _quickKey, _quickMods);
+        ShowHotkey(FullScreenHotkeyButton, _fullKey, _fullMods);
+        ShowHotkey(RecordHotkeyButton, _recKey, _recMods);
+        UpdateHistoryHotkeyEnabled();
+    }
+
     private void OnRetentionChanged(object sender, RoutedEventArgs e) => UpdateHistoryHotkeyEnabled();
 
     private void UpdateHistoryHotkeyEnabled()
@@ -287,6 +311,23 @@ public partial class SettingsWindow : Window
     private void OnFullScreenHotkeyKeyUp(object sender, KeyEventArgs e) =>
         OptionalKeyUp(e, FullScreenHotkeyButton, ref _fullKey, ref _fullMods);
 
+    private void OnRecordHotkeyFocus(object sender, RoutedEventArgs e) => EnterListening(RecordHotkeyButton);
+
+    private void OnRecordHotkeyClick(object sender, MouseButtonEventArgs e)
+    {
+        if (RecordHotkeyButton.IsKeyboardFocused)
+            EnterListening(RecordHotkeyButton);
+    }
+
+    private void OnRecordHotkeyBlur(object sender, RoutedEventArgs e) =>
+        ShowHotkey(RecordHotkeyButton, _recKey, _recMods);
+
+    private void OnRecordHotkeyKeyDown(object sender, KeyEventArgs e) =>
+        OptionalKeyDown(e, RecordHotkeyButton, ref _recKey, ref _recMods);
+
+    private void OnRecordHotkeyKeyUp(object sender, KeyEventArgs e) =>
+        OptionalKeyUp(e, RecordHotkeyButton, ref _recKey, ref _recMods);
+
     /// <summary>Records a combination into an optional binding; Backspace/Delete clears it.</summary>
     private void OptionalKeyDown(KeyEventArgs e, Button field, ref string key, ref string mods)
     {
@@ -333,6 +374,25 @@ public partial class SettingsWindow : Window
         {
             _folder = dlg.FolderName;
             FolderButton.Content = FolderDisplay();
+        }
+    }
+
+    private string VideoFolderDisplay() =>
+        string.IsNullOrWhiteSpace(_videoFolder)
+            ? SaveService.DefaultVideoFolderPath + "  " + Strings.Settings_Saving_FolderDefaultSuffix
+            : _videoFolder!;
+
+    private void OnBrowseVideoFolder(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.OpenFolderDialog
+        {
+            Title = Strings.Settings_Saving_VideoFolderDialogTitle,
+            InitialDirectory = string.IsNullOrWhiteSpace(_videoFolder) ? SaveService.DefaultVideoFolderPath : _videoFolder!
+        };
+        if (dlg.ShowDialog() == true)
+        {
+            _videoFolder = dlg.FolderName;
+            VideoFolderButton.Content = VideoFolderDisplay();
         }
     }
 
@@ -425,8 +485,11 @@ public partial class SettingsWindow : Window
         _working.QuickCopyHotkeyModifiers = _quickMods;
         _working.FullScreenHotkeyKey = _fullKey;
         _working.FullScreenHotkeyModifiers = _fullMods;
+        _working.RecordHotkeyKey = _recKey;
+        _working.RecordHotkeyModifiers = _recMods;
         _working.AskWhereToSave = AskWhereSwitch.IsChecked == true;
         _working.SaveFolder = _folder;
+        _working.VideoFolder = _videoFolder;
         _working.SaveFormat = FmtJpg.IsChecked == true ? "Jpeg" : "Png";
         _working.CopyToClipboardAlways = CopyOnSaveSwitch.IsChecked == true;
         _working.AutoStart = AutoStartSwitch.IsChecked == true;

@@ -93,6 +93,7 @@ public partial class OverlayWindow
         SelBorder.Visibility = Visibility.Collapsed;
         SizeLabel.Visibility = Visibility.Collapsed;
         ToolPanel.Visibility = Visibility.Collapsed;
+        RecPanel.Visibility = Visibility.Collapsed;
         HideFlyouts();
         foreach (var h in _handles) h.Visibility = Visibility.Collapsed;
         UpdateDim(Rect.Empty);
@@ -103,7 +104,7 @@ public partial class OverlayWindow
 
     private void ShowToolBar()
     {
-        ToolPanel.Visibility = Visibility.Visible;
+        (_recordOnly ? RecPanel : ToolPanel).Visibility = Visibility.Visible;
         PositionPanels();
     }
 
@@ -113,15 +114,17 @@ public partial class OverlayWindow
         const double gap = 10;
 
         // One bar for everything, centered under the selection.
-        ToolPanel.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        double tw = ToolPanel.DesiredSize.Width, th = ToolPanel.DesiredSize.Height;
+        var panel = _recordOnly ? RecPanel : ToolPanel;
+        panel.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        double tw = panel.DesiredSize.Width, th = panel.DesiredSize.Height;
         double tx = Math.Max(8, Math.Min(_sel.Left + _sel.Width / 2 - tw / 2, Root.ActualWidth - tw - 8));
         double ty = _sel.Bottom + gap;
         _toolsAbove = ty + th > Root.ActualHeight - 8;
         if (_toolsAbove) ty = _sel.Top - th - gap;                            // flip above
         ty = Math.Max(8, Math.Min(ty, Root.ActualHeight - th - 8));
-        Canvas.SetLeft(ToolPanel, tx);
-        Canvas.SetTop(ToolPanel, ty);
+        Canvas.SetLeft(panel, tx);
+        Canvas.SetTop(panel, ty);
+        UpdateRecPresets();
     }
 
     private void UpdateDim(Rect s)

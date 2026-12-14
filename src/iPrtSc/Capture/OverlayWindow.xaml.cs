@@ -29,6 +29,8 @@ public partial class OverlayWindow : Window
 
     // Quick copy: no toolbar at all, the region lands on the clipboard on mouse release.
     private readonly bool _quickCopy;
+    private bool _recordOnly;   // also turned on when Record is picked from the tool bar
+    private readonly bool _quickRecord;
 
     // Live clips, mutated in place: allocating a fresh geometry per mouse move churns
     // the GC during a drag for no reason.
@@ -55,19 +57,28 @@ public partial class OverlayWindow : Window
     public event Action<string>? Saved;
     public event Action? Copied;
     public event Action<string>? TextCopied;   // carries the recognized text (for a confirmation toast)
+    public event Action<Drawing.Rectangle>? RecordRequested;   // region to record, physical screen pixels
 
     /// <param name="quickCopy">
     /// Quick copy mode: releasing the mouse over a region copies it straight to the clipboard
     /// and closes the overlay, so the editing panels never appear.
     /// </param>
+    /// <param name="recordOnly">
+    /// Record mode (tray, tool bar): the frame stays editable, with a bar of presets and Record.
+    /// </param>
+    /// <param name="quickRecord">
+    /// Quick video (the Record hotkey), like quick copy: releasing the mouse starts the countdown.
+    /// </param>
     public OverlayWindow(Drawing.Bitmap full, BitmapSource src, Drawing.Rectangle bounds, AppSettings settings,
-                         bool quickCopy = false)
+                         bool quickCopy = false, bool recordOnly = false, bool quickRecord = false)
     {
         InitializeComponent();
         _bounds = bounds;
         _settings = settings;
         _src = src;
         _quickCopy = quickCopy;
+        _recordOnly = recordOnly;
+        _quickRecord = quickRecord;
         _colorHex = ValidColor(settings.LastColor, _colorHex);
         BaseImage.Source = src;
         ClearImage.Source = src;
@@ -117,6 +128,7 @@ public partial class OverlayWindow : Window
         BuildHandles();
         ToolSelect.IsChecked = true;
         UpdateUndoRedo();
+        if (!Recording.ScreenRecorder.IsSupported()) RecordGroup.Visibility = Visibility.Collapsed;
         Activate();
         Focus();
     }
@@ -204,6 +216,7 @@ public partial class OverlayWindow : Window
         _dragging = true;
         _start = p;
         ToolPanel.Visibility = Visibility.Collapsed;
+        RecPanel.Visibility = Visibility.Collapsed;
         foreach (var h in _handles) h.Visibility = Visibility.Collapsed;
         Hit.CaptureMouse();
     }
@@ -355,6 +368,21 @@ public partial class OverlayWindow : Window
         {
             _dragging = false;
             Hit.ReleaseMouseCapture();
+            if (_recordOnly)
+            {
+                // Quick video starts at once; otherwise the frame stays editable and the bar starts it.
+                if (_sel.Width >= 16 && _sel.Height >= 16)
+                {
+                    if (_quickRecord) DoRecord();
+                    else { ShowToolBar(); ShowHandles(); }
+                }
+                else
+                {
+                    _sel = Rect.Empty;
+                    ClearSelection();
+                }
+                return;
+            }
             if (_quickCopy)
             {
                 // Straight to the clipboard — no panels, no handles, no second click.
@@ -445,7 +473,7 @@ public partial class OverlayWindow : Window
         // Esc first dismisses the object-edit handles; a second Esc closes the overlay.
         if (e.Key == Key.Escape) { if (_editTarget != null) SetEditTarget(null); else Close(); e.Handled = true; }
         // In the Grab-text tool, Enter copies the highlighted text instead of the image.
-        else if (e.Key == Key.Enter) { if (_tool == Tool.OcrText) _ = DoCopyText(); else DoCopy(); e.Handled = true; }
+        else if (e.Key == Key.Enter) { if (_recordOnly) DoRecord(); else if (_tool == Tool.OcrText) _ = DoCopyText(); else DoCopy(); e.Handled = true; }
         else if (ctrl && e.Key == Key.C && _tool == Tool.OcrText) { _ = DoCopyText(); e.Handled = true; }
         else if (ctrl && e.Key == Key.S) { DoSave(); e.Handled = true; }
         else if (ctrl && e.Key == Key.Z) { Undo(); e.Handled = true; }

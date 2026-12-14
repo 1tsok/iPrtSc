@@ -412,4 +412,166 @@
   <data name="About_Coffee" xml:space="preserve">
     <value>Buy me a coffee ☕</value>
   </data>
+  <data name="Overlay_Tool_Record" xml:space="preserve">
+    <value>Record video</value>
+  </data>
+  <data name="Recording_Stop" xml:space="preserve">
+    <value>Stop and save</value>
+  </data>
+  <data name="Recording_Discard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="Balloon_VideoSaved" xml:space="preserve">
+    <value>Video saved: {0}</value>
+  </data>
+  <data name="Balloon_RecordFailed" xml:space="preserve">
+    <value>Couldn&apos;t record the screen. Details are in the log.</value>
+  </data>
+  <data name="Countdown_Hint" xml:space="preserve">
+    <value>Esc: cancel · Space: start now</value>
+  </data>
+  <data name="Trim_Play" xml:space="preserve">
+    <value>Play (Space)</value>
+  </data>
+  <data name="Trim_Pause" xml:space="preserve">
+    <value>Pause (Space)</value>
+  </data>
+  <data name="Trim_Copy" xml:space="preserve">
+    <value>Copy video (Enter)</value>
+  </data>
+  <data name="Trim_Save" xml:space="preserve">
+    <value>Save (Ctrl+S)</value>
+  </data>
+  <data name="Trim_Discard" xml:space="preserve">
+    <value>Delete recording (Esc)</value>
+  </data>
+  <data name="Trim_Saving" xml:space="preserve">
+    <value>Saving… {0}%</value>
+  </data>
+  <data name="Trim_SaveDialog_Video" xml:space="preserve">
+    <value>MP4 video</value>
+  </data>
+  <data name="Balloon_VideoCopied" xml:space="preserve">
+    <value>Video copied. Also saved: {0}</value>
+  </data>
+  <data name="Trim_New" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Trim_New_Tip" xml:space="preserve">
+    <value>Record again</value>
+  </data>
+  <data name="Trim_RetakeSame" xml:space="preserve">
+    <value>Same area</value>
+  </data>
+  <data name="Trim_RetakeOther" xml:space="preserve">
+    <value>Choose another area…</value>
+  </data>
+  <data name="Tray_Menu_Record" xml:space="preserve">
+    <value>Record video</value>
+  </data>
+  <data name="Tray_Menu_StopRecording" xml:space="preserve">
+    <value>Stop recording</value>
+  </data>
+  <data name="Recording_SystemAudio" xml:space="preserve">
+    <value>System sound</value>
+  </data>
+  <data name="Recording_Microphone" xml:space="preserve">
+    <value>Microphone</value>
+  </data>
+  <data name="Trim_SaveGif" xml:space="preserve">
+    <value>Save GIF</value>
+  </data>
+  <data name="Trim_SaveDialog_Gif" xml:space="preserve">
+    <value>GIF animation</value>
+  </data>
+  <data name="Settings_Saving_VideoFolderDialogTitle" xml:space="preserve">
+    <value>Choose video folder</value>
+  </data>
+  <data name="Trim_Gif" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="Trim_Gif_Tip" xml:space="preserve">
+    <value>Save as GIF (Ctrl+G)</value>
+  </data>
+  <data name="Trim_Gif_Quality" xml:space="preserve">
+    <value>Quality</value>
+  </data>
+  <data name="Trim_Gif_Small" xml:space="preserve">
+    <value>Small</value>
+  </data>
+  <data name="Trim_Gif_Medium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="Trim_Gif_High" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="Trim_Gif_Fps" xml:space="preserve">
+    <value>Frames per second</value>
+  </data>
+  <data name="Trim_Gif_Size" xml:space="preserve">
+    <value>{0} × {1} px</value>
+  </data>
+  <data name="Trim_Confirm_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Trim_Confirm_Retake" xml:space="preserve">
+    <value>Record again</value>
+  </data>
+  <data name="Recording_DiscardConfirm" xml:space="preserve">
+    <value>Delete this recording?</value>
+  </data>
+  <data name="Overlay_Rec_Start" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="Overlay_Rec_StartTip" xml:space="preserve">
+    <value>Start recording (Enter)</value>
+  </data>
+  <data name="Overlay_Rec_Screen" xml:space="preserve">
+    <value>Screen</value>
+  </data>
+  <data name="Overlay_Rec_ScreenTip" xml:space="preserve">
+    <value>Whole screen</value>
+  </data>
+  <data name="Overlay_Rec_RatioTip" xml:space="preserve">
+    <value>Set the frame to this shape</value>
+  </data>
+  <data name="Trim_WindowTitle" xml:space="preserve">
+    <value>iPrtSc — recording {0}</value>
+  </data>
+  <data name="Settings_Hotkey_Record" xml:space="preserve">
+    <value>Quick video</value>
+  </data>
+  <data name="Settings_Hotkey_RecordHelp" xml:space="preserve">
+    <value>Select an area and release the mouse - the 3-2-1 countdown starts at once, no frame editing. Press again to stop.</value>
+  </data>
+  <data name="Tray_Menu_QuickVideo" xml:space="preserve">
+    <value>Quick video</value>
+  </data>
+  <data name="Trim_DiscardTitle" xml:space="preserve">
+    <value>Delete this recording?</value>
+  </data>
+  <data name="Trim_DiscardText" xml:space="preserve">
+    <value>It can&apos;t be restored.</value>
+  </data>
+  <data name="Trim_RetakeTitle" xml:space="preserve">
+    <value>Record again?</value>
+  </data>
+  <data name="Trim_RetakeText" xml:space="preserve">
+    <value>This take will be deleted.</value>
+  </data>
+  <data name="History_FolderHistory" xml:space="preserve">
+    <value>History folder</value>
+  </data>
+  <data name="History_FolderVideos" xml:space="preserve">
+    <value>Videos folder</value>
+  </data>
+  <data name="Settings_Hotkeys_Reset" xml:space="preserve">
+    <value>Reset all to defaults</value>
+  </data>
+  <data name="Settings_Saving_Screenshots" xml:space="preserve">
+    <value>Screenshots</value>
+  </data>
+  <data name="Settings_Saving_Videos" xml:space="preserve">
+    <value>Videos</value>
+  </data>
 </root>

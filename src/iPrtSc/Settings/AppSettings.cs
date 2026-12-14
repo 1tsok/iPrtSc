@@ -59,6 +59,30 @@ public class AppSettings
     /// this many days. 0 => history disabled (no archiving, no submenu). Allowed: 0/1/3/7.</summary>
     public int HistoryRetentionDays { get; set; } = 7;
 
+    /// <summary>Seconds of 3-2-1 countdown before a screen recording starts; 0 => start at once.</summary>
+    public int RecordCountdownSeconds { get; set; } = 3;
+
+    /// <summary>Folder for screen recordings; null =&gt; Videos\iPrtSc.</summary>
+    public string? VideoFolder { get; set; }
+
+    /// <summary>Record what the computer plays (WASAPI loopback) into the video.</summary>
+    public bool RecordSystemAudio { get; set; } = true;
+
+    /// <summary>Record the default microphone into the video.</summary>
+    public bool RecordMicrophone { get; set; } = false;
+
+    /// <summary>Optional hotkey that goes straight to picking a region to record; "" =&gt; none.</summary>
+    public string RecordHotkeyKey { get; set; } = "";
+
+    /// <summary>Modifiers for the Record hotkey; same format as <see cref="HotkeyModifiers"/>.</summary>
+    public string RecordHotkeyModifiers { get; set; } = "None";
+
+    /// <summary>GIF size step: 0 small (480 px), 1 medium (720 px), 2 high (960 px).</summary>
+    public int GifQuality { get; set; } = 1;
+
+    /// <summary>GIF frame rate: 12 or 24.</summary>
+    public int GifFps { get; set; } = 12;
+
     /// <summary>True when iPrtSc turned off Windows' "Print Screen opens Snipping Tool" shortcut
     /// to claim the Print Screen hotkey, so it owes a restore when that hotkey is released.</summary>
     public bool RestoreSnippingToolWhenReleased { get; set; } = false;
@@ -83,6 +107,9 @@ public class AppSettings
 
     /// <summary>Human-readable Copy full screen hotkey, or "" when none is set.</summary>
     public string FullScreenHotkeyDisplay => Display(FullScreenHotkeyKey, FullScreenHotkeyModifiers);
+
+    /// <summary>Human-readable Record hotkey, or "" when none is set.</summary>
+    public string RecordHotkeyDisplay => Display(RecordHotkeyKey, RecordHotkeyModifiers);
 
     /// <summary>Formats a key + modifiers as "Ctrl + Alt + Home"; returns "" for an unset key.</summary>
     public static string Display(string key, string mods) =>
@@ -110,6 +137,14 @@ public class AppSettings
         AccentColor = AccentColor,
         LastColor = LastColor,
         HistoryRetentionDays = HistoryRetentionDays,
+        RecordCountdownSeconds = RecordCountdownSeconds,
+        VideoFolder = VideoFolder,
+        RecordSystemAudio = RecordSystemAudio,
+        RecordMicrophone = RecordMicrophone,
+        RecordHotkeyKey = RecordHotkeyKey,
+        RecordHotkeyModifiers = RecordHotkeyModifiers,
+        GifQuality = GifQuality,
+        GifFps = GifFps,
         RestoreSnippingToolWhenReleased = RestoreSnippingToolWhenReleased,
         LastUpdateCheckUtc = LastUpdateCheckUtc,
         LatestVersionSeen = LatestVersionSeen,
