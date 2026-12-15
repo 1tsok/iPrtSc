@@ -19,7 +19,7 @@
     <LangVersion>latest</LangVersion>
     <!-- Pixel loops in ScreenCapture write through raw LockBits pointers. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>1.3.3</Version>
+    <Version>1.3.4</Version>
     <!-- Strings.resx is the English source of truth; a missing key in any other locale falls back to it. -->
     <NeutralResourcesLanguage>en</NeutralResourcesLanguage>
     <!-- Ship satellite resources only for the UI languages (also trims those of NuGet packages). -->
