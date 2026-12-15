@@ -43,6 +43,7 @@ public partial class App : Application
             return;
         }
 
+        Logger.RotateIfLarge();
         Logger.Log("=== iPrtSc starting ===");
         Logger.LogEnvironment(UpdateChecker.Current.ToString());
 

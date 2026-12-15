@@ -18,6 +18,33 @@ public static class Logger
     /// <summary>Full path of the log file (it may not exist yet).</summary>
     public static string FilePath => Path;
 
+    /// <summary>Above this size the log is rotated at startup.</summary>
+    private const long MaxBytes = 1024 * 1024;
+
+    /// <summary>
+    /// Keeps the log from growing for years: once it passes 1 MB it becomes log.old.txt
+    /// (replacing the previous one) and a fresh log starts, so at most ~2 MB stay on disk.
+    /// Call once at startup, from the single running instance.
+    /// </summary>
+    public static void RotateIfLarge()
+    {
+        try
+        {
+            lock (Gate)
+            {
+                var info = new FileInfo(Path);
+                if (!info.Exists || info.Length <= MaxBytes) return;
+                string old = System.IO.Path.Combine(info.DirectoryName!, "log.old.txt");
+                File.Move(Path, old, overwrite: true);
+            }
+            Log($"Log rotated: the previous {MaxBytes / 1024 / 1024} MB is in log.old.txt.");
+        }
+        catch
+        {
+            // Logging must never throw; a locked file just rotates next time.
+        }
+    }
+
     public static void Log(string message)
     {
         try
