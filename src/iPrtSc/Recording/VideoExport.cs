@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using Windows.Media.Editing;
 using Windows.Media.MediaProperties;
@@ -56,6 +57,56 @@ internal static class VideoExport
         }
 
         var src = await StorageFile.GetFileFromPathAsync(source);
+        if (!ScreenRecorder.UseHardwareEncoder)
+        {
+            await SaveSoftwareAsync(src, target, start, end, duration, progress);
+            return;
+        }
+        try
+        {
+            await SaveCompositionAsync(src, target, start, end, progress);
+        }
+        catch (Exception ex) when (ex is COMException or InvalidOperationException)
+        {
+            Logger.Log("Trim with MediaComposition", ex);
+            // MediaComposition always picks the GPU's encoder; where that one fails, cut the
+            // range with MediaTranscoder on the software encoder instead.
+            ScreenRecorder.MarkHardwareEncoderFailed("trim", ex);
+            await SaveSoftwareAsync(src, target, start, end, duration, progress);
+        }
+    }
+
+    /// <summary>Cuts the range on the software encoder (MediaTranscoder's trim, no GPU encoder).</summary>
+    private static async Task SaveSoftwareAsync(StorageFile src, string target, TimeSpan start, TimeSpan end,
+                                                TimeSpan duration, IProgress<int>? progress)
+    {
+        var props = await src.Properties.GetVideoPropertiesAsync();
+        var info = await MediaEncodingProfile.CreateFromFileAsync(src);
+        bool hasAudio = info.Audio != null;
+        int w = (int)(info.Video?.Width ?? props.Width), h = (int)(info.Video?.Height ?? props.Height);
+
+        var folder = await StorageFolder.GetFolderFromPathAsync(Path.GetDirectoryName(target)!);
+        var file = await folder.CreateFileAsync(Path.GetFileName(target), CreationCollisionOption.ReplaceExisting);
+        var transcoder = new MediaTranscoder
+        {
+            HardwareAccelerationEnabled = false,
+            TrimStartTime = start,
+            // Unlike MediaClip.TrimTimeFromEnd, this is the position to stop at (measured:
+            // start 1 s, stop 3.5 s gives 2.5 s), not the amount cut off the end.
+            TrimStopTime = end < duration ? end : duration
+        };
+        var prep = await transcoder.PrepareFileTranscodeAsync(src, file, ScreenRecorder.BuildProfile(w, h, hasAudio));
+        if (!prep.CanTranscode)
+            throw new InvalidOperationException($"Trim failed: {prep.FailureReason}.");
+        var op = prep.TranscodeAsync();
+        if (progress != null) op.Progress = (_, p) => progress.Report((int)Math.Round(p));
+        await op;
+    }
+
+    /// <summary>Cuts the range frame-accurately with MediaComposition (GPU encoder).</summary>
+    private static async Task SaveCompositionAsync(StorageFile src, string target, TimeSpan start, TimeSpan end,
+                                                   IProgress<int>? progress)
+    {
         var clip = await MediaClip.CreateFromFileAsync(src);
         clip.TrimTimeFromStart = start;
         clip.TrimTimeFromEnd = clip.OriginalDuration - end;

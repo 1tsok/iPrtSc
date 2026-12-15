@@ -106,16 +106,60 @@ public sealed class ScreenRecorder : IDisposable
                 using (var audio = new AudioCapture(systemOn: true, micOn: false)) { }
                 AudioCapture.MicrophoneAvailable();
 
-                var input = VideoEncodingProperties.CreateUncompressed(MediaEncodingSubtypes.Bgra8, 320, 240);
-                var pcm = AudioEncodingProperties.CreatePcm(AudioCapture.SampleRate, AudioCapture.Channels, 32);
-                pcm.Subtype = MediaEncodingSubtypes.Float;
-                var source = new MediaStreamSource(new VideoStreamDescriptor(input), new AudioStreamDescriptor(pcm));
-                using var stream = new Windows.Storage.Streams.InMemoryRandomAccessStream();
-                var transcoder = new MediaTranscoder { HardwareAccelerationEnabled = true };
-                await transcoder.PrepareMediaStreamSourceTranscodeAsync(source, stream, BuildProfile(320, 240, withAudio: true));
+                // Also finds out early whether the GPU's encoder works, so a machine where it
+                // doesn't goes straight to the software one at its first recording.
+                if (UseHardwareEncoder)
+                {
+                    try { await PrepareTestAsync(320, 240, withAudio: true, hardware: true); }
+                    catch (COMException ex)
+                    {
+                        await PrepareTestAsync(320, 240, withAudio: true, hardware: false);
+                        MarkHardwareEncoderFailed("warm-up", ex);
+                    }
+                }
+                else await PrepareTestAsync(320, 240, withAudio: true, hardware: false);
             }
             catch (Exception ex) { Logger.Log("Recording warm-up", ex); }
         });
+    }
+
+    // ---- Hardware or software encoder ----
+
+    /// <summary>
+    /// Set once the GPU's H.264 encoder has failed on this machine (some drivers refuse to set
+    /// up, MF_E_TRANSFORM_TYPE_NOT_SET); everything afterwards encodes in software, which is
+    /// slower and heavier on the CPU but works everywhere the codec is installed.
+    /// IPRTSC_SOFTWARE_ENCODER=1 forces software from the start (for testing).
+    /// </summary>
+    private static volatile bool _hardwareEncoderFailed =
+        Environment.GetEnvironmentVariable("IPRTSC_SOFTWARE_ENCODER") == "1";
+
+    internal static bool UseHardwareEncoder => !_hardwareEncoderFailed;
+
+    internal static void MarkHardwareEncoderFailed(string where, Exception ex)
+    {
+        if (_hardwareEncoderFailed) return;
+        _hardwareEncoderFailed = true;
+        Logger.Log($"Hardware video encoder failed ({where}, 0x{ex.HResult:X8}); using the software encoder from now on.");
+    }
+
+    /// <summary>Sets up (without running) an encode of blank input, to see whether it works.</summary>
+    private static async Task PrepareTestAsync(int w, int h, bool withAudio, bool hardware)
+    {
+        var input = VideoEncodingProperties.CreateUncompressed(MediaEncodingSubtypes.Bgra8, (uint)w, (uint)h);
+        MediaStreamSource source;
+        if (withAudio)
+        {
+            var pcm = AudioEncodingProperties.CreatePcm(AudioCapture.SampleRate, AudioCapture.Channels, 32);
+            pcm.Subtype = MediaEncodingSubtypes.Float;
+            source = new MediaStreamSource(new VideoStreamDescriptor(input), new AudioStreamDescriptor(pcm));
+        }
+        else source = new MediaStreamSource(new VideoStreamDescriptor(input));
+        using var stream = new InMemoryRandomAccessStream();
+        var transcoder = new MediaTranscoder { HardwareAccelerationEnabled = hardware };
+        var prep = await transcoder.PrepareMediaStreamSourceTranscodeAsync(source, stream, BuildProfile(w, h, withAudio));
+        if (!prep.CanTranscode)
+            throw new InvalidOperationException($"Encoder unavailable: {prep.FailureReason}.");
     }
 
     /// <summary>
@@ -134,23 +178,13 @@ public sealed class ScreenRecorder : IDisposable
                     sb.Append($"\n  {pw}x{ph} {(hw ? "hardware" : "software")} {(audio ? "video+audio" : "video")}: ");
                     try
                     {
-                        var input = VideoEncodingProperties.CreateUncompressed(MediaEncodingSubtypes.Bgra8, (uint)pw, (uint)ph);
-                        MediaStreamSource source;
-                        if (audio)
-                        {
-                            var pcm = AudioEncodingProperties.CreatePcm(AudioCapture.SampleRate, AudioCapture.Channels, 32);
-                            pcm.Subtype = MediaEncodingSubtypes.Float;
-                            source = new MediaStreamSource(new VideoStreamDescriptor(input), new AudioStreamDescriptor(pcm));
-                        }
-                        else source = new MediaStreamSource(new VideoStreamDescriptor(input));
-                        using var stream = new Windows.Storage.Streams.InMemoryRandomAccessStream();
-                        var transcoder = new MediaTranscoder { HardwareAccelerationEnabled = hw };
-                        var prep = await transcoder.PrepareMediaStreamSourceTranscodeAsync(source, stream, BuildProfile(pw, ph, audio));
-                        sb.Append(prep.CanTranscode ? "ok" : $"cannot transcode ({prep.FailureReason})");
+                        await PrepareTestAsync(pw, ph, audio, hw);
+                        sb.Append("ok");
                     }
                     catch (Exception ex)
                     {
                         sb.Append($"{ex.GetType().Name} 0x{ex.HResult:X8}");
+                        if (ex is InvalidOperationException) sb.Append($" ({ex.Message})");
                     }
                 }
         Logger.Log(sb.ToString());
@@ -216,6 +250,27 @@ public sealed class ScreenRecorder : IDisposable
         _session.IsCursorCaptureEnabled = true;
         await ConfigureWindows11Extras(_session);
 
+        Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+        PrepareTranscodeResult prep;
+        if (UseHardwareEncoder)
+        {
+            try { prep = await PrepareEncoderAsync(region, hardware: true); }
+            catch (COMException ex)
+            {
+                // The GPU's encoder refused to set up: start over on the software one.
+                MarkHardwareEncoderFailed("recording", ex);
+                _stream?.Dispose();
+                prep = await PrepareEncoderAsync(region, hardware: false);
+            }
+        }
+        else prep = await PrepareEncoderAsync(region, hardware: false);
+        _prepared = prep;
+        _region = region;
+    }
+
+    /// <summary>A fresh frame/sound source and output file, and the encoder set up on them.</summary>
+    private async Task<PrepareTranscodeResult> PrepareEncoderAsync(Drawing.Rectangle region, bool hardware)
+    {
         // Encoder input: raw BGRA frames of the region's size, plus float PCM when recording sound.
         var input = VideoEncodingProperties.CreateUncompressed(MediaEncodingSubtypes.Bgra8, (uint)region.Width, (uint)region.Height);
         var videoDesc = new VideoStreamDescriptor(input);
@@ -231,16 +286,14 @@ public sealed class ScreenRecorder : IDisposable
         _source.Starting += OnStarting;
         _source.SampleRequested += OnSampleRequested;
 
-        Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
         _stream = await FileRandomAccessStream.OpenAsync(_path, FileAccessMode.ReadWrite,
             StorageOpenOptions.None, FileOpenDisposition.CreateAlways);
-        var transcoder = new MediaTranscoder { HardwareAccelerationEnabled = true };
+        var transcoder = new MediaTranscoder { HardwareAccelerationEnabled = hardware };
         var profile = BuildProfile(region.Width, region.Height, withAudio: _audio != null);
         var prep = await transcoder.PrepareMediaStreamSourceTranscodeAsync(_source, _stream, profile);
         if (!prep.CanTranscode)
             throw new InvalidOperationException($"Encoder unavailable: {prep.FailureReason}.");
-        _prepared = prep;
-        _region = region;
+        return prep;
     }
 
     /// <summary>Starts recording; <see cref="PrepareAsync"/> must have completed.</summary>
