@@ -44,8 +44,14 @@ public partial class RecordingBar : Window
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        RecordingWindows.MakeOverlay(this, clickThrough: false);
+        _hiddenFromCapture = RecordingWindows.MakeOverlay(this, clickThrough: false);
     }
+
+    /// <summary>
+    /// False where Windows won't keep the panel out of the video (seen on Windows 10 with
+    /// see-through windows): then it is kept clear of the region, shadow included.
+    /// </summary>
+    private bool _hiddenFromCapture = true;
 
     public void SetElapsed(TimeSpan t) =>
         TimeText.Text = t.TotalHours >= 1 ? t.ToString(@"h\:mm\:ss") : t.ToString(@"mm\:ss");
@@ -69,15 +75,48 @@ public partial class RecordingBar : Window
         // The window carries a transparent shadow margin; let it hang over the region edge.
         int inset = (int)Math.Round(12 * System.Windows.Media.VisualTreeHelper.GetDpi(this).DpiScaleY);
 
-        int x = _region.Left + _region.Width / 2 - w / 2;
-        int y = _region.Bottom + 6 - inset;                       // below
-        if (y + h > _monitor.Bottom) y = _region.Top - h - 6 + inset;   // above
-        if (y < _monitor.Top) y = _region.Bottom - h - 8;          // inside, bottom edge
-        x = Math.Clamp(x, _monitor.Left, Math.Max(_monitor.Left, _monitor.Right - w));
-        y = Math.Clamp(y, _monitor.Top, Math.Max(_monitor.Top, _monitor.Bottom - h));
+        int x, y;
+        if (_hiddenFromCapture || !TryPlaceOutside(w, h, out x, out y))
+        {
+            if (!_hiddenFromCapture)
+                Logger.Log("Recording panel: no room outside the region; it will show in the video.");
+            x = _region.Left + _region.Width / 2 - w / 2;
+            y = _region.Bottom + 6 - inset;                       // below
+            if (y + h > _monitor.Bottom) y = _region.Top - h - 6 + inset;   // above
+            if (y < _monitor.Top) y = _region.Bottom - h - 8;          // inside, bottom edge
+            x = Math.Clamp(x, _monitor.Left, Math.Max(_monitor.Left, _monitor.Right - w));
+            y = Math.Clamp(y, _monitor.Top, Math.Max(_monitor.Top, _monitor.Bottom - h));
+        }
 
         NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, x, y, 0, 0,
             NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE | NativeMethods.SWP_SHOWWINDOW);
+    }
+
+    /// <summary>
+    /// A spot on the monitor where the whole window (shadow margin too) stays clear of the
+    /// region: below, above, right or left of it, in that order.
+    /// </summary>
+    private bool TryPlaceOutside(int w, int h, out int x, out int y)
+    {
+        const int gap = 2;
+        int cx = Math.Clamp(_region.Left + _region.Width / 2 - w / 2,
+                            _monitor.Left, Math.Max(_monitor.Left, _monitor.Right - w));
+        int cy = Math.Clamp(_region.Bottom - h,
+                            _monitor.Top, Math.Max(_monitor.Top, _monitor.Bottom - h));
+        var spots = new (int x, int y)[]
+        {
+            (cx, _region.Bottom + gap),          // below
+            (cx, _region.Top - h - gap),         // above
+            (_region.Right + gap, cy),           // right
+            (_region.Left - w - gap, cy)         // left
+        };
+        foreach (var (sx, sy) in spots)
+        {
+            var r = new Drawing.Rectangle(sx, sy, w, h);
+            if (_monitor.Contains(r) && !r.IntersectsWith(_region)) { x = sx; y = sy; return true; }
+        }
+        x = y = 0;
+        return false;
     }
 
     private void OnDragPanel(object sender, MouseButtonEventArgs e)

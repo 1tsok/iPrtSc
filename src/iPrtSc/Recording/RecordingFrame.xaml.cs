@@ -1,5 +1,6 @@
 using System;
 using System.Windows;
+using System.Runtime.InteropServices;
 using System.Windows.Interop;
 using System.Windows.Media;
 using Drawing = System.Drawing;
@@ -50,14 +51,18 @@ internal static class RecordingWindows
     /// Keeps the window out of screen captures (so it never lands in the video), out of
     /// Alt+Tab and from stealing focus; optionally lets clicks pass straight through it.
     /// </summary>
-    public static void MakeOverlay(Window w, bool clickThrough)
+    /// <returns>Whether the window is kept out of captures.</returns>
+    public static bool MakeOverlay(Window w, bool clickThrough)
     {
         var hwnd = new WindowInteropHelper(w).Handle;
         long ex = NativeMethods.GetWindowLongPtr(hwnd, NativeMethods.GWL_EXSTYLE).ToInt64();
         ex |= NativeMethods.WS_EX_TOOLWINDOW | NativeMethods.WS_EX_NOACTIVATE;
         if (clickThrough) ex |= NativeMethods.WS_EX_TRANSPARENT;
         NativeMethods.SetWindowLongPtr(hwnd, NativeMethods.GWL_EXSTYLE, new IntPtr(ex));
-        if (!NativeMethods.SetWindowDisplayAffinity(hwnd, NativeMethods.WDA_EXCLUDEFROMCAPTURE))
-            Logger.Log("SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE) failed; the control may appear in the video.");
+        if (NativeMethods.SetWindowDisplayAffinity(hwnd, NativeMethods.WDA_EXCLUDEFROMCAPTURE)) return true;
+        int err = Marshal.GetLastWin32Error();
+        Logger.Log($"SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE) failed for {w.GetType().Name} " +
+                   $"(error {err}, layered={(ex & NativeMethods.WS_EX_LAYERED) != 0}); kept clear of the recorded area instead.");
+        return false;
     }
 }

@@ -572,8 +572,15 @@ public sealed class ScreenRecorder : IDisposable
             // the capture timestamps), so a still ending keeps its full length.
             _tailTime = QpcNow();
         }
-        _session?.Dispose();
+        var session = _session;
         _session = null;
+        if (session != null)
+        {
+            // Closed on a pool thread, where it was created: on Windows 10 the capture session
+            // is not agile, and Stop comes from the UI thread (RPC_E_WRONG_THREAD otherwise).
+            try { await Task.Run(session.Dispose).ConfigureAwait(false); }
+            catch (Exception ex) { Logger.Log("Close capture session", ex); }
+        }
         _firstFrame.Set();
         ServeVideo();
 
@@ -599,9 +606,20 @@ public sealed class ScreenRecorder : IDisposable
         lock (_gate) { _stopping = true; }
         _firstFrame.Set();
         ServeVideo();
-        _session?.Dispose();
-        if (_pool != null) { _pool.FrameArrived -= OnFrameArrived; _pool.Dispose(); }
-        _stream?.Dispose();
+        // The capture objects and the file stream were made on a pool thread (MTA); on
+        // Windows 10 they can't be used from the UI thread (STA), so release them there.
+        var session = _session; _session = null;
+        var pool = _pool; _pool = null;
+        var stream = _stream; _stream = null;
+        void Release()
+        {
+            try { session?.Dispose(); } catch (Exception ex) { Logger.Log("Close capture session", ex); }
+            try { if (pool != null) { pool.FrameArrived -= OnFrameArrived; pool.Dispose(); } }
+            catch (Exception ex) { Logger.Log("Close frame pool", ex); }
+            try { stream?.Dispose(); } catch (Exception ex) { Logger.Log("Close recording file", ex); }
+        }
+        if (Thread.CurrentThread.GetApartmentState() == ApartmentState.STA) Task.Run(Release).Wait();
+        else Release();
         lock (_gate)
         {
             _pending?.Dispose(); _pending = null;
