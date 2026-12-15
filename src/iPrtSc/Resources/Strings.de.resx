@@ -425,7 +425,7 @@
     <value>Video gespeichert: {0}</value>
   </data>
   <data name="Balloon_RecordFailed" xml:space="preserve">
-    <value>Bildschirmaufnahme fehlgeschlagen. Details stehen im Protokoll.</value>
+    <value>Bildschirmaufnahme fehlgeschlagen. Kopieren Sie das Protokoll unter Einstellungen → Diagnose.</value>
   </data>
   <data name="Countdown_Hint" xml:space="preserve">
     <value>Esc: abbrechen · Leertaste: sofort starten</value>
@@ -573,5 +573,35 @@
   </data>
   <data name="Settings_Saving_Videos" xml:space="preserve">
     <value>Videos</value>
+  </data>
+  <data name="Settings_Nav_Diagnostics" xml:space="preserve">
+    <value>Diagnose</value>
+  </data>
+  <data name="Settings_Diag_Log" xml:space="preserve">
+    <value>Fehlerprotokoll</value>
+  </data>
+  <data name="Settings_Diag_LogHelp" xml:space="preserve">
+    <value>Wenn etwas nicht funktioniert, kopieren Sie das Protokoll und senden Sie es an den Entwickler.</value>
+  </data>
+  <data name="Settings_Diag_Copy" xml:space="preserve">
+    <value>Protokoll kopieren</value>
+  </data>
+  <data name="Settings_Diag_Open" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
+  <data name="Settings_Diag_Folder" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="Settings_Diag_CopyHint" xml:space="preserve">
+    <value>„Kopieren“ legt die Datei in die Zwischenablage, sodass Sie sie direkt in einen Chat oder eine E-Mail einfügen können.</value>
+  </data>
+  <data name="Settings_Diag_Copied" xml:space="preserve">
+    <value>Kopiert</value>
+  </data>
+  <data name="Settings_Diag_NoLog" xml:space="preserve">
+    <value>Noch kein Protokoll</value>
+  </data>
+  <data name="Settings_Diag_SizeKb" xml:space="preserve">
+    <value>{0} KB</value>
   </data>
 </root>

@@ -425,7 +425,7 @@
     <value>Відео збережено: {0}</value>
   </data>
   <data name="Balloon_RecordFailed" xml:space="preserve">
-    <value>Не вдалося записати екран. Деталі в журналі.</value>
+    <value>Не вдалося записати екран. Скопіюйте журнал у Налаштування → Діагностика.</value>
   </data>
   <data name="Countdown_Hint" xml:space="preserve">
     <value>Esc: скасувати · Пробіл: почати зараз</value>
@@ -573,5 +573,35 @@
   </data>
   <data name="Settings_Saving_Videos" xml:space="preserve">
     <value>Відео</value>
+  </data>
+  <data name="Settings_Nav_Diagnostics" xml:space="preserve">
+    <value>Діагностика</value>
+  </data>
+  <data name="Settings_Diag_Log" xml:space="preserve">
+    <value>Журнал помилок</value>
+  </data>
+  <data name="Settings_Diag_LogHelp" xml:space="preserve">
+    <value>Якщо щось не працює, скопіюйте журнал і надішліть його розробнику.</value>
+  </data>
+  <data name="Settings_Diag_Copy" xml:space="preserve">
+    <value>Копіювати журнал</value>
+  </data>
+  <data name="Settings_Diag_Open" xml:space="preserve">
+    <value>Відкрити</value>
+  </data>
+  <data name="Settings_Diag_Folder" xml:space="preserve">
+    <value>Папка</value>
+  </data>
+  <data name="Settings_Diag_CopyHint" xml:space="preserve">
+    <value>«Копіювати» кладе файл у буфер обміну, тож його можна одразу вставити в чат чи лист.</value>
+  </data>
+  <data name="Settings_Diag_Copied" xml:space="preserve">
+    <value>Скопійовано</value>
+  </data>
+  <data name="Settings_Diag_NoLog" xml:space="preserve">
+    <value>Журналу ще немає</value>
+  </data>
+  <data name="Settings_Diag_SizeKb" xml:space="preserve">
+    <value>{0} КБ</value>
   </data>
 </root>

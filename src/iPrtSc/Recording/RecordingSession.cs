@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Threading;
 using Drawing = System.Drawing;
@@ -53,6 +54,9 @@ public sealed class RecordingSession
             _temp = Path.Combine(TempFolder, $"rec_{DateTime.Now:yyyyMMdd_HHmmss_fff}.mp4");
             bool sys = _settings.RecordSystemAudio, mic = _settings.RecordMicrophone;
             string temp = _temp;
+            Logger.Log($"Recording prepare: picked {screenRegion}, recording {region} on monitor {monitor}, " +
+                       $"system audio={sys}, mic={mic}, countdown={_settings.RecordCountdownSeconds}s, " +
+                       $"capture supported={ScreenRecorder.IsSupported()}");
 
             // Set up the GPU, encoder and sound devices off the UI thread: done on the UI thread,
             // that work (~1-2 s the first time) froze the countdown's digits. The countdown
@@ -106,6 +110,11 @@ public sealed class RecordingSession
         catch (Exception ex)
         {
             Logger.Log("Recording start", ex);
+            if (ex is COMException && _region.Width > 0 && _region.Height > 0)
+            {
+                var (w, h) = (_region.Width, _region.Height);
+                _ = Task.Run(() => ScreenRecorder.ProbeEncodersAsync(w, h));
+            }
             CloseUi();
             _recorder?.Dispose();
             _recorder = null;

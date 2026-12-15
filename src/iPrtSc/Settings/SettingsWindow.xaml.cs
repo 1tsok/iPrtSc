@@ -88,7 +88,8 @@ public partial class SettingsWindow : Window
             ["History"] = PanelHistory,
             ["Appearance"] = PanelAppearance,
             ["System"] = PanelSystem,
-            ["Language"] = PanelLanguage
+            ["Language"] = PanelLanguage,
+            ["Diagnostics"] = PanelDiagnostics
         };
         NavList.SelectedIndex = 0;
 
@@ -116,8 +117,70 @@ public partial class SettingsWindow : Window
     private void OnCategorySelected(object sender, SelectionChangedEventArgs e)
     {
         if (NavList.SelectedItem is ListBoxItem { Tag: string key })
+        {
             foreach (var (k, panel) in _panels)
                 panel.Visibility = k == key ? Visibility.Visible : Visibility.Collapsed;
+            if (key == "Diagnostics") ShowLogInfo();
+        }
+    }
+
+    // ---- Diagnostics ----
+
+    /// <summary>Path and size of the log, refreshed each time the section opens.</summary>
+    private void ShowLogInfo()
+    {
+        var info = new FileInfo(Logger.FilePath);
+        string size = info.Exists
+            ? string.Format(Strings.Settings_Diag_SizeKb, Math.Max(1, (info.Length + 1023) / 1024))
+            : Strings.Settings_Diag_NoLog;
+        LogInfoText.Text = $"%AppData%\\iPrtSc\\log.txt · {size}";
+        LogInfoText.ToolTip = Logger.FilePath;
+    }
+
+    /// <summary>
+    /// Puts a snapshot of the log on the clipboard as a file, named so it is recognisable once
+    /// pasted into a chat or email (and unaffected by lines logged afterwards).
+    /// </summary>
+    private void OnCopyLog(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (!File.Exists(Logger.FilePath)) { ShowLogInfo(); return; }
+            string dir = Path.Combine(Path.GetTempPath(), "iPrtSc");
+            Directory.CreateDirectory(dir);
+            string copy = Path.Combine(dir, $"iPrtSc-log-{DateTime.Now:yyyyMMdd-HHmmss}.txt");
+            File.Copy(Logger.FilePath, copy, overwrite: true);
+            ClipboardService.CopyFile(copy);
+
+            CopyLogButton.Content = Strings.Settings_Diag_Copied;
+            var reset = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+            reset.Tick += (_, _) => { reset.Stop(); CopyLogButton.Content = Strings.Settings_Diag_Copy; };
+            reset.Start();
+        }
+        catch (Exception ex) { Logger.Log("OnCopyLog", ex); }
+    }
+
+    private void OnOpenLog(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (!File.Exists(Logger.FilePath)) { ShowLogInfo(); return; }
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Logger.FilePath) { UseShellExecute = true });
+        }
+        catch (Exception ex) { Logger.Log("OnOpenLog", ex); }
+    }
+
+    /// <summary>Opens Explorer with the log selected (or just its folder if there is no log yet).</summary>
+    private void OnOpenLogFolder(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            string dir = Path.GetDirectoryName(Logger.FilePath)!;
+            Directory.CreateDirectory(dir);
+            string args = File.Exists(Logger.FilePath) ? $"/select,\"{Logger.FilePath}\"" : $"\"{dir}\"";
+            System.Diagnostics.Process.Start("explorer.exe", args);
+        }
+        catch (Exception ex) { Logger.Log("OnOpenLogFolder", ex); }
     }
 
     // ---- Hotkey capture (shared by the Capture and History fields) ----

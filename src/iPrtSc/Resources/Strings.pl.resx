@@ -425,7 +425,7 @@
     <value>Wideo zapisano: {0}</value>
   </data>
   <data name="Balloon_RecordFailed" xml:space="preserve">
-    <value>Nie udało się nagrać ekranu. Szczegóły są w dzienniku.</value>
+    <value>Nie udało się nagrać ekranu. Skopiuj dziennik w Ustawienia → Diagnostyka.</value>
   </data>
   <data name="Countdown_Hint" xml:space="preserve">
     <value>Esc: anuluj · Spacja: zacznij teraz</value>
@@ -573,5 +573,35 @@
   </data>
   <data name="Settings_Saving_Videos" xml:space="preserve">
     <value>Wideo</value>
+  </data>
+  <data name="Settings_Nav_Diagnostics" xml:space="preserve">
+    <value>Diagnostyka</value>
+  </data>
+  <data name="Settings_Diag_Log" xml:space="preserve">
+    <value>Dziennik błędów</value>
+  </data>
+  <data name="Settings_Diag_LogHelp" xml:space="preserve">
+    <value>Jeśli coś nie działa, skopiuj dziennik i wyślij go deweloperowi.</value>
+  </data>
+  <data name="Settings_Diag_Copy" xml:space="preserve">
+    <value>Kopiuj dziennik</value>
+  </data>
+  <data name="Settings_Diag_Open" xml:space="preserve">
+    <value>Otwórz</value>
+  </data>
+  <data name="Settings_Diag_Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Settings_Diag_CopyHint" xml:space="preserve">
+    <value>„Kopiuj” umieszcza plik w schowku, więc można go od razu wkleić do czatu lub e-maila.</value>
+  </data>
+  <data name="Settings_Diag_Copied" xml:space="preserve">
+    <value>Skopiowano</value>
+  </data>
+  <data name="Settings_Diag_NoLog" xml:space="preserve">
+    <value>Brak dziennika</value>
+  </data>
+  <data name="Settings_Diag_SizeKb" xml:space="preserve">
+    <value>{0} KB</value>
   </data>
 </root>

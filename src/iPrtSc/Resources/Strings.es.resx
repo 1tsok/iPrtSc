@@ -425,7 +425,7 @@
     <value>Vídeo guardado: {0}</value>
   </data>
   <data name="Balloon_RecordFailed" xml:space="preserve">
-    <value>No se pudo grabar la pantalla. Los detalles están en el registro.</value>
+    <value>No se pudo grabar la pantalla. Copia el registro en Configuración → Diagnóstico.</value>
   </data>
   <data name="Countdown_Hint" xml:space="preserve">
     <value>Esc: cancelar · Espacio: empezar ya</value>
@@ -573,5 +573,35 @@
   </data>
   <data name="Settings_Saving_Videos" xml:space="preserve">
     <value>Vídeos</value>
+  </data>
+  <data name="Settings_Nav_Diagnostics" xml:space="preserve">
+    <value>Diagnóstico</value>
+  </data>
+  <data name="Settings_Diag_Log" xml:space="preserve">
+    <value>Registro de errores</value>
+  </data>
+  <data name="Settings_Diag_LogHelp" xml:space="preserve">
+    <value>Si algo no funciona, copia el registro y envíaselo al desarrollador.</value>
+  </data>
+  <data name="Settings_Diag_Copy" xml:space="preserve">
+    <value>Copiar registro</value>
+  </data>
+  <data name="Settings_Diag_Open" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="Settings_Diag_Folder" xml:space="preserve">
+    <value>Carpeta</value>
+  </data>
+  <data name="Settings_Diag_CopyHint" xml:space="preserve">
+    <value>«Copiar» pone el archivo en el portapapeles para pegarlo directamente en un chat o correo.</value>
+  </data>
+  <data name="Settings_Diag_Copied" xml:space="preserve">
+    <value>Copiado</value>
+  </data>
+  <data name="Settings_Diag_NoLog" xml:space="preserve">
+    <value>Aún no hay registro</value>
+  </data>
+  <data name="Settings_Diag_SizeKb" xml:space="preserve">
+    <value>{0} KB</value>
   </data>
 </root>

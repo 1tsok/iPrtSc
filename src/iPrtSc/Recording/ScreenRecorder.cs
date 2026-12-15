@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Vortice.Direct3D11;
@@ -115,6 +116,44 @@ public sealed class ScreenRecorder : IDisposable
             }
             catch (Exception ex) { Logger.Log("Recording warm-up", ex); }
         });
+    }
+
+    /// <summary>
+    /// After a failed start: tries the encoder in a few setups (hardware/software, with and
+    /// without sound, the failed size and a plain 640x480) and logs which ones work, so the log
+    /// tells a missing codec (all fail) from a broken GPU encoder (only hardware fails),
+    /// an unsupported frame size or the AAC (sound) encoder.
+    /// </summary>
+    public static async Task ProbeEncodersAsync(int w, int h)
+    {
+        var sb = new StringBuilder("Encoder probe:");
+        foreach (var (pw, ph) in new[] { (w, h), (640, 480) })
+            foreach (bool hw in new[] { true, false })
+                foreach (bool audio in new[] { false, true })
+                {
+                    sb.Append($"\n  {pw}x{ph} {(hw ? "hardware" : "software")} {(audio ? "video+audio" : "video")}: ");
+                    try
+                    {
+                        var input = VideoEncodingProperties.CreateUncompressed(MediaEncodingSubtypes.Bgra8, (uint)pw, (uint)ph);
+                        MediaStreamSource source;
+                        if (audio)
+                        {
+                            var pcm = AudioEncodingProperties.CreatePcm(AudioCapture.SampleRate, AudioCapture.Channels, 32);
+                            pcm.Subtype = MediaEncodingSubtypes.Float;
+                            source = new MediaStreamSource(new VideoStreamDescriptor(input), new AudioStreamDescriptor(pcm));
+                        }
+                        else source = new MediaStreamSource(new VideoStreamDescriptor(input));
+                        using var stream = new Windows.Storage.Streams.InMemoryRandomAccessStream();
+                        var transcoder = new MediaTranscoder { HardwareAccelerationEnabled = hw };
+                        var prep = await transcoder.PrepareMediaStreamSourceTranscodeAsync(source, stream, BuildProfile(pw, ph, audio));
+                        sb.Append(prep.CanTranscode ? "ok" : $"cannot transcode ({prep.FailureReason})");
+                    }
+                    catch (Exception ex)
+                    {
+                        sb.Append($"{ex.GetType().Name} 0x{ex.HResult:X8}");
+                    }
+                }
+        Logger.Log(sb.ToString());
     }
 
     public static bool IsSupported()

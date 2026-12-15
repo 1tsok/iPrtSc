@@ -44,6 +44,7 @@ public partial class App : Application
         }
 
         Logger.Log("=== iPrtSc starting ===");
+        Logger.LogEnvironment(UpdateChecker.Current.ToString());
 
         try
         {

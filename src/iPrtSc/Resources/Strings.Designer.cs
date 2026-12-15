@@ -384,7 +384,7 @@ public static class Strings
     /// <summary>Video saved: {0}</summary>
     public static string Balloon_VideoSaved => Manager.GetString("Balloon_VideoSaved", Culture) ?? "Balloon_VideoSaved";
 
-    /// <summary>Couldn&apos;t record the screen. Details are in the log.</summary>
+    /// <summary>Couldn&apos;t record the screen. Copy the log in Settings → Diagnostics.</summary>
     public static string Balloon_RecordFailed => Manager.GetString("Balloon_RecordFailed", Culture) ?? "Balloon_RecordFailed";
 
     /// <summary>Esc: cancel · Space: start now</summary>
@@ -533,4 +533,34 @@ public static class Strings
 
     /// <summary>Videos</summary>
     public static string Settings_Saving_Videos => Manager.GetString("Settings_Saving_Videos", Culture) ?? "Settings_Saving_Videos";
+
+    /// <summary>Diagnostics</summary>
+    public static string Settings_Nav_Diagnostics => Manager.GetString("Settings_Nav_Diagnostics", Culture) ?? "Settings_Nav_Diagnostics";
+
+    /// <summary>Error log</summary>
+    public static string Settings_Diag_Log => Manager.GetString("Settings_Diag_Log", Culture) ?? "Settings_Diag_Log";
+
+    /// <summary>If something doesn&apos;t work, copy the log and send it to the developer.</summary>
+    public static string Settings_Diag_LogHelp => Manager.GetString("Settings_Diag_LogHelp", Culture) ?? "Settings_Diag_LogHelp";
+
+    /// <summary>Copy log</summary>
+    public static string Settings_Diag_Copy => Manager.GetString("Settings_Diag_Copy", Culture) ?? "Settings_Diag_Copy";
+
+    /// <summary>Open</summary>
+    public static string Settings_Diag_Open => Manager.GetString("Settings_Diag_Open", Culture) ?? "Settings_Diag_Open";
+
+    /// <summary>Folder</summary>
+    public static string Settings_Diag_Folder => Manager.GetString("Settings_Diag_Folder", Culture) ?? "Settings_Diag_Folder";
+
+    /// <summary>Copy puts the file on the clipboard, so you can paste it straight into a chat or email.</summary>
+    public static string Settings_Diag_CopyHint => Manager.GetString("Settings_Diag_CopyHint", Culture) ?? "Settings_Diag_CopyHint";
+
+    /// <summary>Copied</summary>
+    public static string Settings_Diag_Copied => Manager.GetString("Settings_Diag_Copied", Culture) ?? "Settings_Diag_Copied";
+
+    /// <summary>No log yet</summary>
+    public static string Settings_Diag_NoLog => Manager.GetString("Settings_Diag_NoLog", Culture) ?? "Settings_Diag_NoLog";
+
+    /// <summary>{0} KB</summary>
+    public static string Settings_Diag_SizeKb => Manager.GetString("Settings_Diag_SizeKb", Culture) ?? "Settings_Diag_SizeKb";
 }

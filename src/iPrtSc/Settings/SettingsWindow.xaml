@@ -368,6 +368,14 @@
                             <TextBlock Text="{x:Static res:Strings.Settings_Nav_Language}" VerticalAlignment="Center" FontSize="13.5" Foreground="{StaticResource Fg}"/>
                         </StackPanel>
                     </ListBoxItem>
+                    <ListBoxItem Tag="Diagnostics">
+                        <StackPanel Orientation="Horizontal">
+                            <Viewbox Width="17" Height="17" Margin="0,0,12,0"><Canvas Width="24" Height="24">
+                                <Path Style="{StaticResource SectionIcon}" Data="M3 12h4l3-8 4 16 3-8h4"/>
+                            </Canvas></Viewbox>
+                            <TextBlock Text="{x:Static res:Strings.Settings_Nav_Diagnostics}" VerticalAlignment="Center" FontSize="13.5" Foreground="{StaticResource Fg}"/>
+                        </StackPanel>
+                    </ListBoxItem>
                 </ListBox>
             </DockPanel>
         </Border>
@@ -554,6 +562,31 @@
                                 <TextBlock Style="{StaticResource Label}" Text="{x:Static res:Strings.Settings_Language_Label}" Margin="0,0,0,6"/>
                                 <ComboBox x:Name="LanguageBox" Style="{StaticResource Picker}" Width="280" HorizontalAlignment="Left"/>
                                 <TextBlock Style="{StaticResource Sub}" Margin="2,8,0,0" Text="{x:Static res:Strings.Settings_Language_Help}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Diagnostics -->
+                    <StackPanel x:Name="PanelDiagnostics" Visibility="Collapsed">
+                        <TextBlock Style="{StaticResource PaneTitle}" Text="{x:Static res:Strings.Settings_Nav_Diagnostics}"/>
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Label}" Text="{x:Static res:Strings.Settings_Diag_Log}"/>
+                                <TextBlock Style="{StaticResource Sub}" Margin="0,2,0,8" Text="{x:Static res:Strings.Settings_Diag_LogHelp}"/>
+                                <TextBlock x:Name="LogInfoText" Foreground="{StaticResource Fg2}" FontSize="12"
+                                           FontFamily="Cascadia Mono, Consolas" TextTrimming="CharacterEllipsis" Margin="0,0,0,10"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="CopyLogButton" Style="{StaticResource FieldBtn}" Click="OnCopyLog"
+                                            Content="{x:Static res:Strings.Settings_Diag_Copy}" MinWidth="150"
+                                            HorizontalContentAlignment="Center" Margin="0,0,8,0"/>
+                                    <Button Style="{StaticResource FieldBtn}" Click="OnOpenLog"
+                                            Content="{x:Static res:Strings.Settings_Diag_Open}" MinWidth="90"
+                                            HorizontalContentAlignment="Center" Margin="0,0,8,0"/>
+                                    <Button Style="{StaticResource FieldBtn}" Click="OnOpenLogFolder"
+                                            Content="{x:Static res:Strings.Settings_Diag_Folder}" MinWidth="90"
+                                            HorizontalContentAlignment="Center"/>
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource Sub}" Margin="2,10,0,0" Text="{x:Static res:Strings.Settings_Diag_CopyHint}"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>

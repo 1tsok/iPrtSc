@@ -425,7 +425,7 @@
     <value>Video saved: {0}</value>
   </data>
   <data name="Balloon_RecordFailed" xml:space="preserve">
-    <value>Couldn&apos;t record the screen. Details are in the log.</value>
+    <value>Couldn&apos;t record the screen. Copy the log in Settings → Diagnostics.</value>
   </data>
   <data name="Countdown_Hint" xml:space="preserve">
     <value>Esc: cancel · Space: start now</value>
@@ -573,5 +573,35 @@
   </data>
   <data name="Settings_Saving_Videos" xml:space="preserve">
     <value>Videos</value>
+  </data>
+  <data name="Settings_Nav_Diagnostics" xml:space="preserve">
+    <value>Diagnostics</value>
+  </data>
+  <data name="Settings_Diag_Log" xml:space="preserve">
+    <value>Error log</value>
+  </data>
+  <data name="Settings_Diag_LogHelp" xml:space="preserve">
+    <value>If something doesn&apos;t work, copy the log and send it to the developer.</value>
+  </data>
+  <data name="Settings_Diag_Copy" xml:space="preserve">
+    <value>Copy log</value>
+  </data>
+  <data name="Settings_Diag_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Settings_Diag_Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Settings_Diag_CopyHint" xml:space="preserve">
+    <value>Copy puts the file on the clipboard, so you can paste it straight into a chat or email.</value>
+  </data>
+  <data name="Settings_Diag_Copied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="Settings_Diag_NoLog" xml:space="preserve">
+    <value>No log yet</value>
+  </data>
+  <data name="Settings_Diag_SizeKb" xml:space="preserve">
+    <value>{0} KB</value>
   </data>
 </root>

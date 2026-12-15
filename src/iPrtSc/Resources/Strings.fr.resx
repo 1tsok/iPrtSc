@@ -425,7 +425,7 @@
     <value>Vidéo enregistrée : {0}</value>
   </data>
   <data name="Balloon_RecordFailed" xml:space="preserve">
-    <value>Impossible d&apos;enregistrer l&apos;écran. Les détails sont dans le journal.</value>
+    <value>Impossible d&apos;enregistrer l&apos;écran. Copiez le journal dans Paramètres → Diagnostic.</value>
   </data>
   <data name="Countdown_Hint" xml:space="preserve">
     <value>Échap : annuler · Espace : démarrer maintenant</value>
@@ -573,5 +573,35 @@
   </data>
   <data name="Settings_Saving_Videos" xml:space="preserve">
     <value>Vidéos</value>
+  </data>
+  <data name="Settings_Nav_Diagnostics" xml:space="preserve">
+    <value>Diagnostic</value>
+  </data>
+  <data name="Settings_Diag_Log" xml:space="preserve">
+    <value>Journal des erreurs</value>
+  </data>
+  <data name="Settings_Diag_LogHelp" xml:space="preserve">
+    <value>Si quelque chose ne fonctionne pas, copiez le journal et envoyez-le au développeur.</value>
+  </data>
+  <data name="Settings_Diag_Copy" xml:space="preserve">
+    <value>Copier le journal</value>
+  </data>
+  <data name="Settings_Diag_Open" xml:space="preserve">
+    <value>Ouvrir</value>
+  </data>
+  <data name="Settings_Diag_Folder" xml:space="preserve">
+    <value>Dossier</value>
+  </data>
+  <data name="Settings_Diag_CopyHint" xml:space="preserve">
+    <value>« Copier » place le fichier dans le presse-papiers pour le coller directement dans un chat ou un e-mail.</value>
+  </data>
+  <data name="Settings_Diag_Copied" xml:space="preserve">
+    <value>Copié</value>
+  </data>
+  <data name="Settings_Diag_NoLog" xml:space="preserve">
+    <value>Pas encore de journal</value>
+  </data>
+  <data name="Settings_Diag_SizeKb" xml:space="preserve">
+    <value>{0} Ko</value>
   </data>
 </root>
