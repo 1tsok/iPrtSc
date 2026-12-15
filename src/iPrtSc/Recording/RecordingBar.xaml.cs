@@ -38,7 +38,47 @@ public partial class RecordingBar : Window
         InitializeComponent();
         _region = region;
         _monitor = monitor;
+        if (UseOpaqueWindow) MakeOpaque();
         Loaded += (_, _) => { Place(); StartBlink(); };
+    }
+
+    // ---- Opaque window (Windows 10) ----
+
+    /// <summary>
+    /// Windows 10 can't keep a see-through (layered) window out of screen captures
+    /// (SetWindowDisplayAffinity fails with error 8), so the panel would be in the video.
+    /// There it is a plain window cut to the panel's rounded shape instead: no drop shadow,
+    /// but hidden from the recording. IPRTSC_OPAQUE_PANEL=1 forces this (for testing).
+    /// </summary>
+    private static bool UseOpaqueWindow =>
+        Environment.OSVersion.Version.Build < 22000 ||
+        Environment.GetEnvironmentVariable("IPRTSC_OPAQUE_PANEL") == "1";
+
+    private const double PanelRadius = 10;
+
+    private void MakeOpaque()
+    {
+        AllowsTransparency = false;
+        var panelColor = Media.Color.FromRgb(0x20, 0x21, 0x24);
+        Background = new Media.SolidColorBrush(panelColor);
+        Root.Margin = new Thickness(0);
+        Panel.Effect = null;
+        Panel.Background = new Media.SolidColorBrush(panelColor);
+        // Re-cut the window whenever its size changes (the delete question is wider).
+        SizeChanged += (_, _) => ApplyRoundedRegion();
+    }
+
+    /// <summary>Clips the window to the panel's rounded rectangle, in physical pixels.</summary>
+    private void ApplyRoundedRegion()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero) return;
+        NativeMethods.GetWindowRect(hwnd, out var wr);
+        int w = wr.Right - wr.Left, h = wr.Bottom - wr.Top;
+        int d = (int)Math.Round(2 * PanelRadius * Media.VisualTreeHelper.GetDpi(this).DpiScaleX);
+        IntPtr rgn = NativeMethods.CreateRoundRectRgn(0, 0, w + 1, h + 1, d, d);
+        // On success the window owns the region; otherwise it is ours to free.
+        if (NativeMethods.SetWindowRgn(hwnd, rgn, true) == 0) NativeMethods.DeleteObject(rgn);
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -72,8 +112,11 @@ public partial class RecordingBar : Window
         var hwnd = new WindowInteropHelper(this).Handle;
         NativeMethods.GetWindowRect(hwnd, out var wr);
         int w = wr.Right - wr.Left, h = wr.Bottom - wr.Top;
-        // The window carries a transparent shadow margin; let it hang over the region edge.
-        int inset = (int)Math.Round(12 * System.Windows.Media.VisualTreeHelper.GetDpi(this).DpiScaleY);
+        // The see-through window carries a shadow margin; let it hang over the region edge.
+        int inset = AllowsTransparency
+            ? (int)Math.Round(12 * System.Windows.Media.VisualTreeHelper.GetDpi(this).DpiScaleY)
+            : 0;
+        if (!AllowsTransparency) ApplyRoundedRegion();
 
         int x, y;
         if (_hiddenFromCapture || !TryPlaceOutside(w, h, out x, out y))

@@ -67,7 +67,7 @@
     </Window.Resources>
 
     <!-- Outer margin leaves room for the drop shadow (window is transparent). -->
-    <Grid Margin="12">
+    <Grid x:Name="Root" Margin="12">
         <Border x:Name="Panel" Background="#F0202124" BorderBrush="#26FFFFFF" BorderThickness="1"
                 CornerRadius="10" Padding="4" MouseLeftButtonDown="OnDragPanel" Cursor="SizeAll">
             <Border.Effect>
