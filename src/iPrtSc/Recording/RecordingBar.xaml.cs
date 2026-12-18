@@ -65,17 +65,25 @@ public partial class RecordingBar : Window
         Panel.Effect = null;
         Panel.Background = new Media.SolidColorBrush(panelColor);
         // Re-cut the window whenever its size changes (the delete question is wider).
-        SizeChanged += (_, _) => ApplyRoundedRegion();
+        // SizeChanged comes before WPF resizes the HWND, so the new size is taken from the
+        // event, not from GetWindowRect (which still has the old, narrower one).
+        SizeChanged += (_, e) => { ApplyRoundedRegion(e.NewSize); KeepOnMonitor(); };
     }
 
     /// <summary>Clips the window to the panel's rounded rectangle, in physical pixels.</summary>
-    private void ApplyRoundedRegion()
+    private void ApplyRoundedRegion(Size? newSize = null)
     {
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd == IntPtr.Zero) return;
+        var dpi = Media.VisualTreeHelper.GetDpi(this);
         NativeMethods.GetWindowRect(hwnd, out var wr);
         int w = wr.Right - wr.Left, h = wr.Bottom - wr.Top;
-        int d = (int)Math.Round(2 * PanelRadius * Media.VisualTreeHelper.GetDpi(this).DpiScaleX);
+        if (newSize is Size s)
+        {
+            w = (int)Math.Ceiling(s.Width * dpi.DpiScaleX);
+            h = (int)Math.Ceiling(s.Height * dpi.DpiScaleY);
+        }
+        int d = (int)Math.Round(2 * PanelRadius * dpi.DpiScaleX);
         IntPtr rgn = NativeMethods.CreateRoundRectRgn(0, 0, w + 1, h + 1, d, d);
         // On success the window owns the region; otherwise it is ours to free.
         if (NativeMethods.SetWindowRgn(hwnd, rgn, true) == 0) NativeMethods.DeleteObject(rgn);
@@ -134,6 +142,23 @@ public partial class RecordingBar : Window
         NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, x, y, 0, 0,
             NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE | NativeMethods.SWP_SHOWWINDOW);
     }
+
+    /// <summary>
+    /// After the panel grows (the delete question), shifts it back so it stays on its monitor.
+    /// Runs once the HWND has its new size.
+    /// </summary>
+    private void KeepOnMonitor() => Dispatcher.BeginInvoke(() =>
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero) return;
+        NativeMethods.GetWindowRect(hwnd, out var wr);
+        int w = wr.Right - wr.Left, h = wr.Bottom - wr.Top;
+        int x = Math.Clamp(wr.Left, _monitor.Left, Math.Max(_monitor.Left, _monitor.Right - w));
+        int y = Math.Clamp(wr.Top, _monitor.Top, Math.Max(_monitor.Top, _monitor.Bottom - h));
+        if (x != wr.Left || y != wr.Top)
+            NativeMethods.SetWindowPos(hwnd, NativeMethods.HWND_TOPMOST, x, y, 0, 0,
+                NativeMethods.SWP_NOSIZE | NativeMethods.SWP_NOACTIVATE);
+    }, System.Windows.Threading.DispatcherPriority.Loaded);
 
     /// <summary>
     /// A spot on the monitor where the whole window (shadow margin too) stays clear of the
