@@ -20,6 +20,9 @@
 #ifndef MyAppSource
   #define MyAppSource "..\publish\win-x64"
 #endif
+; A patch (build-installer.ps1 makes one when it knows the previous release's files):
+; /DPatchFrom=<version> /DPatchDeletes=<file> with MyAppSource holding only the files that
+; changed. It installs over that version only, so updates download a few MB, not ~80.
 
 [Setup]
 ; A stable, unique GUID identifies the app across upgrades/uninstalls. Do not change it.
@@ -62,7 +65,11 @@ WizardStyle=modern
 
 ; Output.
 OutputDir=Output
+#ifdef PatchFrom
+OutputBaseFilename=iPrtSc-Patch-{#PatchFrom}-to-{#MyAppVersion}
+#else
 OutputBaseFilename=iPrtSc-Setup-{#MyAppVersion}
+#endif
 Compression=lzma2/ultra64
 SolidCompression=yes
 
@@ -82,10 +89,15 @@ Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [InstallDelete]
+#ifdef PatchFrom
+; A patch deletes just the files the new version no longer has (the rest stay).
+#include PatchDeletes
+#else
 ; Wipe the previous version's files before installing so DLLs/assets that were
 ; dropped between releases don't accumulate in {app}. Guarded by a check that
 ; iPrtSc.exe is already there, so a custom folder with unrelated files is safe.
 Type: filesandordirs; Name: "{app}\*"; Check: PreviousInstallExists
+#endif
 
 [Files]
 ; Whole self-contained publish folder, recursively.
@@ -118,6 +130,12 @@ pl.OldCopyKept=Poprzednia kopia iPrtSc w Program Files nie została usunięta. M
 de.OldCopyKept=Die bisherige iPrtSc-Kopie in Program Files wurde nicht entfernt. Sie können sie unter Einstellungen > Apps > Installierte Apps deinstallieren.
 es.OldCopyKept=No se quitó la copia anterior de iPrtSc en Program Files. Puedes desinstalarla en Configuración > Aplicaciones > Aplicaciones instaladas.
 fr.OldCopyKept=L'ancienne copie d'iPrtSc dans Program Files n'a pas été supprimée. Vous pouvez la désinstaller dans Paramètres > Applications > Applications installées.
+en.PatchWrongVersion=This update installs over iPrtSc %1 only. Download the full setup from the iPrtSc releases page.
+uk.PatchWrongVersion=Це оновлення встановлюється лише поверх iPrtSc %1. Завантажте повний інсталятор зі сторінки релізів iPrtSc.
+pl.PatchWrongVersion=Ta aktualizacja instaluje się tylko na iPrtSc %1. Pobierz pełny instalator ze strony wydań iPrtSc.
+de.PatchWrongVersion=Dieses Update lässt sich nur über iPrtSc %1 installieren. Laden Sie das vollständige Setup von der iPrtSc-Release-Seite herunter.
+es.PatchWrongVersion=Esta actualización solo se instala sobre iPrtSc %1. Descarga el instalador completo desde la página de versiones de iPrtSc.
+fr.PatchWrongVersion=Cette mise à jour s'installe uniquement sur iPrtSc %1. Téléchargez le programme d'installation complet depuis la page des versions d'iPrtSc.
 en.UpdatingTo=Updating iPrtSc to %1
 uk.UpdatingTo=Оновлення iPrtSc до %1
 pl.UpdatingTo=Aktualizowanie iPrtSc do %1
@@ -315,6 +333,31 @@ begin
     MsgBox(CustomMessage('OldCopyKept'), mbInformation, MB_OK);
   end;
 end;
+
+#ifdef PatchFrom
+// A patch carries only the files that changed since {#PatchFrom}, so it installs over
+// exactly that version. Anything else: nothing is touched, and an update the app started
+// brings the app back (it then downloads the full setup instead).
+function InitializeSetup: Boolean;
+var
+  UserUninstallKey, Installed, Location, Exe: String;
+  ResultCode: Integer;
+begin
+  UserUninstallKey := 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{8B4A7C2E-1F3D-4A6B-9C8E-2D5F7A0B1C3E}_is1';
+  Installed := '';
+  Location := '';
+  RegQueryStringValue(HKCU, UserUninstallKey, 'DisplayVersion', Installed);
+  RegQueryStringValue(HKCU, UserUninstallKey, 'InstallLocation', Location);
+  Exe := AddBackslash(Location) + '{#MyAppExeName}';
+  Result := (Installed = '{#PatchFrom}') and (Location <> '') and FileExists(Exe);
+  if Result then Exit;
+  Log('Patch for {#PatchFrom}, installed: "' + Installed + '" in "' + Location + '"; not installing.');
+  if not WizardSilent then
+    MsgBox(FmtMessage(CustomMessage('PatchWrongVersion'), ['{#PatchFrom}']), mbError, MB_OK)
+  else if (ExpandConstant('{param:relaunch|}') = '1') and FileExists(Exe) and not AppIsRunning then
+    Exec(Exe, '', '', SW_SHOWNORMAL, ewNoWait, ResultCode);
+end;
+#endif
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin

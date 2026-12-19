@@ -111,6 +111,9 @@ public class AppSettings
     /// starts again still older, that install failed and isn't retried on its own.</summary>
     public string? UpdateInstallTried { get; set; }
 
+    /// <summary>A version whose small patch didn't take: that version comes as the full setup.</summary>
+    public string? FullUpdateFor { get; set; }
+
     public string HotkeyDisplay => Display(HotkeyKey, HotkeyModifiers);
 
     /// <summary>Human-readable History hotkey, or "" when none is set.</summary>
@@ -167,6 +170,7 @@ public class AppSettings
         SkippedUpdateVersion = SkippedUpdateVersion,
         PendingUpdateVersion = PendingUpdateVersion,
         PendingUpdateSha256 = PendingUpdateSha256,
-        UpdateInstallTried = UpdateInstallTried
+        UpdateInstallTried = UpdateInstallTried,
+        FullUpdateFor = FullUpdateFor
     };
 }

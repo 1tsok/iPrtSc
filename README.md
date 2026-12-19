@@ -212,7 +212,7 @@ To produce the installer (requires Inno Setup 6):
 .\installer\build-installer.ps1
 ```
 
-It also writes `installer\Output\latest.json`, signed with the update key (`%USERPROFILE%\.iprtsc\update-signing-key.pem`, made once with `dotnet run --project tools\UpdateSigner -- keygen <path>`; keep it safe and out of the repo). Attach both the setup and `latest.json` to the GitHub release `v<version>`: installed copies read `releases/latest/download/latest.json`.
+It also writes `installer\Output\latest.json`, signed with the update key (`%USERPROFILE%\.iprtsc\update-signing-key.pem`, made once with `dotnet run --project tools\UpdateSigner -- keygen <path>`; keep it safe and out of the repo). It also makes `iPrtSc-Patch-<previous>-to-<version>.exe`: only the files that changed since the previous release (usually a few MB, not ~80), which copies on that version download instead. For that it records each release's file hashes in `installer\release-files\` - commit that folder with the release. Attach the setup, the patch and `latest.json` to the GitHub release `v<version>`: installed copies read `releases/latest/download/latest.json`.
 
 </details>
 
