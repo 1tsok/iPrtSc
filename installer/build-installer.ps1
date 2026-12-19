@@ -1,9 +1,12 @@
 # Builds the iPrtSc installer end-to-end.
 #   1. Publishes a self-contained win-x64 build (bundles the .NET 8 runtime).
 #   2. Compiles installer\iPrtSc.iss with Inno Setup into a Setup .exe.
-#   3. Writes installer\Output\latest.json, signed with the update key: installed copies
-#      read it to update themselves. Attach BOTH the Setup .exe and latest.json to the
-#      GitHub release (tag v<version>).
+#   3. Makes the small patch from the previous release (make-patch.ps1): only the files that
+#      changed. It needs installer\release-files\<previous>.json, which the previous build
+#      wrote: commit that folder with each release.
+#   4. Writes installer\Output\latest.json, signed with the update key: installed copies
+#      read it to update themselves. Attach the Setup .exe, the Patch .exe (if made) and
+#      latest.json to the GitHub release (tag v<version>).
 #
 # Usage (from repo root):  .\installer\build-installer.ps1 [-Notes path\to\notes.md]
 # Requires: .NET 8 SDK, Inno Setup 6 (ISCC.exe on PATH or default install location), and
@@ -54,19 +57,29 @@ Write-Host "==> Compiling installer with $iscc ..." -ForegroundColor Cyan
 & $iscc "/DMyAppVersion=$version" "installer\iPrtSc.iss"
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed." }
 
+Write-Host "==> Making the patch from the previous release..." -ForegroundColor Cyan
+$patch = & (Join-Path $PSScriptRoot "make-patch.ps1") -Publish publish\win-x64 -Version $version -Iscc $iscc
+
 $setupName = "iPrtSc-Setup-$version.exe"
 $key = if ($env:IPRTSC_UPDATE_KEY) { $env:IPRTSC_UPDATE_KEY } else { Join-Path $env:USERPROFILE ".iprtsc\update-signing-key.pem" }
 if (Test-Path $key) {
     Write-Host "==> Writing signed latest.json..." -ForegroundColor Cyan
     $url = "https://github.com/1tsok/iPrtSc/releases/download/v$version/$setupName"
     $signArgs = @("manifest", "installer\Output\$setupName", $version, $url, $key, "installer\Output\latest.json")
-    if ($Notes) { $signArgs += $Notes }
+    if ($Notes) { $signArgs += @("--notes", $Notes) }
+    if ($patch) {
+        $from, $patchPath = $patch -split '\|', 2
+        $patchUrl = "https://github.com/1tsok/iPrtSc/releases/download/v$version/$(Split-Path $patchPath -Leaf)"
+        $signArgs += @("--patch", $patchPath, $from, $patchUrl)
+    }
     dotnet run --project tools\UpdateSigner -c Release -- @signArgs
     if ($LASTEXITCODE -ne 0) { throw "Signing latest.json failed." }
 } else {
     Write-Warning "No update signing key at ${key}: latest.json not written, so installed copies won't see this release as an update."
 }
 
-Write-Host "==> Done. Attach to the v$version release: installer\Output\$setupName and installer\Output\latest.json" -ForegroundColor Green
-Get-ChildItem installer\Output\$setupName, installer\Output\latest.json -ErrorAction SilentlyContinue |
+$attach = @("installer\Output\$setupName", "installer\Output\latest.json")
+if ($patch) { $attach += ($patch -split '\|', 2)[1] }
+Write-Host "==> Done. Attach to the v$version release (and commit installer\release-files):" -ForegroundColor Green
+Get-ChildItem $attach -ErrorAction SilentlyContinue |
     Select-Object Name, @{N='SizeMB';E={[math]::Round($_.Length/1MB,1)}}

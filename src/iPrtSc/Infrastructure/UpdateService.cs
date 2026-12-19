@@ -111,6 +111,7 @@ public sealed class UpdateService
                     Logger.Log($"Update: now on {Current}; {settings.PendingUpdateVersion} done.");
                     if (pending == Current) JustUpdatedTo = Current.ToString();
                     settings.PendingUpdateVersion = settings.PendingUpdateSha256 = settings.UpdateInstallTried = null;
+                    settings.FullUpdateFor = null;
                     SettingsStore.Save(settings);
                 }
                 CleanUp(keep: null);
@@ -173,7 +174,7 @@ public sealed class UpdateService
         ManifestInfo? latest;
         try
         {
-            latest = await FetchManifestAsync();
+            latest = await FetchManifestAsync(_settings.FullUpdateFor);
         }
         catch (Exception ex)
         {
@@ -193,9 +194,21 @@ public sealed class UpdateService
             return true;
         }
         if (_settings.SkippedUpdateVersion == latest.Version) return true;
-        if (_found?.Version == latest.Version && State != Step.None) return true;   // known already
 
-        Logger.Log($"Update: {latest.Version} available (current {Current}).");
+        // An install of this version was started and iPrtSc is still older: if that was the
+        // small patch, from now on this version comes as the full setup.
+        if (latest.IsPatch && _settings.UpdateInstallTried == latest.Version)
+        {
+            Logger.Log($"Update: the patch to {latest.Version} didn't install; using the full setup.");
+            _settings.FullUpdateFor = latest.Version;
+            SettingsStore.Save(_settings);
+            if (State is Step.Found or Step.Ready) Set(null, Step.None);
+            latest = await FetchManifestAsync(latest.Version);
+            if (latest == null) return false;
+        }
+        if (_found?.Version == latest.Version && _found.Sha256 == latest.Sha256 && State != Step.None) return true;   // known already
+
+        Logger.Log($"Update: {latest.Version} available (current {Current}), {(latest.IsPatch ? "patch" : "full setup")} of {latest.Size} bytes.");
         // Downloaded earlier (and still intact): ready at once.
         bool ready = _settings.PendingUpdateVersion == latest.Version
                      && string.Equals(_settings.PendingUpdateSha256, latest.Sha256, StringComparison.OrdinalIgnoreCase)
@@ -206,7 +219,12 @@ public sealed class UpdateService
         return true;
     }
 
-    private static async Task<ManifestInfo?> FetchManifestAsync()
+    /// <summary>
+    /// Reads and checks latest.json. When it carries a patch from the running version (only the
+    /// files that changed: a few MB instead of the ~80 MB setup) whose signature checks out, the
+    /// patch is what gets downloaded, unless <paramref name="fullFor"/> names that version.
+    /// </summary>
+    private static async Task<ManifestInfo?> FetchManifestAsync(string? fullFor)
     {
         string json;
         if (File.Exists(Manifest)) json = await File.ReadAllTextAsync(Manifest);
@@ -237,12 +255,35 @@ public sealed class UpdateService
             Logger.Log($"Update check: latest.json for {version} has no valid signature; ignored.");
             return null;
         }
-        return new ManifestInfo(version, url, sha.ToLowerInvariant(), size);
+        var full = new ManifestInfo(version, url, sha.ToLowerInvariant(), size, IsPatch: false);
+
+        // "patches": [{ "from", "url", "size", "sha256", "signature" }], each signed on its own.
+        if (fullFor == version || !root.TryGetProperty("patches", out var patches) || patches.ValueKind != JsonValueKind.Array)
+            return full;
+        foreach (var p in patches.EnumerateArray())
+        {
+            string? PStr(string name) => p.TryGetProperty(name, out var e) && e.ValueKind == JsonValueKind.String ? e.GetString() : null;
+            string? from = PStr("from"), pUrl = PStr("url"), pSha = PStr("sha256"), pSig = PStr("signature");
+            long pSize = p.TryGetProperty("size", out var ps) && ps.TryGetInt64(out var pn) ? pn : -1;
+            if (!TryParse(from, out var fromVersion) || fromVersion != Current) continue;
+            if (pUrl == null || pSha == null || pSig == null || pSize <= 0) continue;
+            if (!Verify(PatchSignedText(from!, version, pSha, pSize), pSig))
+            {
+                Logger.Log($"Update check: the patch {from} > {version} has no valid signature; using the full setup.");
+                break;
+            }
+            return new ManifestInfo(version, pUrl, pSha.ToLowerInvariant(), pSize, IsPatch: true);
+        }
+        return full;
     }
 
     /// <summary>The text latest.json's signature covers; must match tools\UpdateSigner.</summary>
     private static string SignedText(string version, string sha256, long size) =>
         $"iPrtSc update\n{version}\n{sha256}\n{size}";
+
+    /// <summary>The text a patch's signature covers; must match tools\UpdateSigner.</summary>
+    private static string PatchSignedText(string from, string version, string sha256, long size) =>
+        $"iPrtSc patch\n{from}\n{version}\n{sha256}\n{size}";
 
     private static bool Verify(string text, string signature)
     {
@@ -441,5 +482,6 @@ public sealed class UpdateService
         return c;
     }
 
-    private sealed record ManifestInfo(string Version, string Url, string Sha256, long Size);
+    /// <summary>What to download for an update: the full setup, or a patch from the running version.</summary>
+    private sealed record ManifestInfo(string Version, string Url, string Sha256, long Size, bool IsPatch);
 }

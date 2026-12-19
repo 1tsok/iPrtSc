@@ -435,6 +435,7 @@ public partial class App : Application
                 working.PendingUpdateVersion = _settings.PendingUpdateVersion;
                 working.PendingUpdateSha256 = _settings.PendingUpdateSha256;
                 working.UpdateInstallTried = _settings.UpdateInstallTried;
+                working.FullUpdateFor = _settings.FullUpdateFor;
                 _settings = working;
                 _updates?.ModeChanged();
                 SettingsStore.Save(_settings);
