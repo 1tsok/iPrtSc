@@ -16,9 +16,9 @@ public partial class App : Application
     private TrayMenuWindow? _trayMenu;
     private HistoryFlyout? _historyFlyout;
     private Mutex? _singleInstance;
-    private bool _updateAvailable;
-    private string? _latestVersion;
+    private UpdateService _updates = null!;
     private DispatcherTimer? _updateTimer;
+    private string? _updateNotified;   // version a balloon was already shown for
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -45,7 +45,7 @@ public partial class App : Application
 
         Logger.RotateIfLarge();
         Logger.Log("=== iPrtSc starting ===");
-        Logger.LogEnvironment(UpdateChecker.Current.ToString());
+        Logger.LogEnvironment(UpdateService.Current.ToString());
 
         try
         {
@@ -60,17 +60,29 @@ public partial class App : Application
             Logger.Log($"Settings loaded. Hotkey={_settings.HotkeyDisplay}");
             AutoStart.Apply(_settings.AutoStart);
 
+            // An update downloaded last time installs now, before anything is on screen; the
+            // setup brings iPrtSc back when it's done.
+            if (UpdateService.InstallPendingAtStart(_settings))
+            {
+                Logger.Log("Exiting for the update.");
+                _singleInstance.ReleaseMutex();
+                Shutdown();
+                return;
+            }
+
             SetupTray();
             SyncPrintScreenOverride();
             SetupHotkey();
-            _ = CheckForUpdatesAsync();
-            // Re-check periodically so a long-running session still notices new releases;
-            // UpdateChecker throttles the actual network calls (and uses an ETag) internally.
+
+            _updates = new UpdateService(() => _settings);
+            _updates.Changed += OnUpdateChanged;
+            _ = _updates.CheckAsync();
+            // Re-check periodically so a long-running session still notices new releases.
             _updateTimer = new DispatcherTimer(DispatcherPriority.Background)
             {
                 Interval = TimeSpan.FromHours(6)
             };
-            _updateTimer.Tick += (_, _) => _ = CheckForUpdatesAsync();
+            _updateTimer.Tick += (_, _) => _ = _updates.CheckAsync();
             _updateTimer.Start();
             Task.Run(() => HistoryService.Prune(_settings.HistoryRetentionDays));
             Logger.Log("Startup complete.");
@@ -166,22 +178,41 @@ public partial class App : Application
             if (e.Button == Forms.MouseButtons.Left) BeginCapture();
             else if (e.Button == Forms.MouseButtons.Right) ShowTrayMenu();
         };
+        // A balloon may carry a link (the "updated" note opens What's new); others don't.
+        _tray.BalloonTipClicked += (_, _) => { if (_balloonUrl is { } url) OpenUrl(url); _balloonUrl = null; };
+        _tray.BalloonTipClosed += (_, _) => _balloonUrl = null;
+
+        // First run after an update: say it's done, with what's new a click away.
+        if (UpdateService.JustUpdatedTo is { } updated)
+        {
+            _tray.ShowBalloonTip(6000, "iPrtSc", string.Format(Strings.Balloon_Updated, updated), Forms.ToolTipIcon.Info);
+            _balloonUrl = UpdateService.ReleaseUrl(updated);
+        }
     }
 
-    /// <summary>Tray hover text: app version, plus an update note when one is pending.</summary>
-    private string TrayTooltip() =>
-        _updateAvailable
-            ? string.Format(Strings.Tray_TooltipUpdate, UpdateChecker.Current, _latestVersion)
-            : string.Format(Strings.Tray_Tooltip, UpdateChecker.Current);
+    private string? _balloonUrl;
+
+    /// <summary>Tray hover text: app version, plus where a pending update is.</summary>
+    private string TrayTooltip()
+    {
+        var cur = UpdateService.Current;
+        if (_updates?.NewVersion is not { } v) return string.Format(Strings.Tray_Tooltip, cur);
+        return _updates.State switch
+        {
+            UpdateService.Step.Downloading => string.Format(Strings.Tray_TooltipUpdateDownloading, cur, v, (int)(_updates.Progress * 100)),
+            UpdateService.Step.Ready or UpdateService.Step.Installing => string.Format(Strings.Tray_TooltipUpdateReady, cur, v),
+            _ => string.Format(Strings.Tray_TooltipUpdate, cur, v)
+        };
+    }
 
     private void ShowTrayMenu()
     {
         _trayMenu?.Close();
 
         var menu = new TrayMenuWindow();
-        if (_updateAvailable)
+        if (_updates?.NewVersion is { } newVersion)
         {
-            menu.AddItem(string.Format(Strings.Tray_Menu_Update, _latestVersion), "", OpenReleasesPage, badge: true);
+            AddUpdateItems(menu, newVersion);
             menu.AddSeparator();
         }
         menu.AddItem(Strings.Tray_Menu_Capture, _settings.HotkeyDisplay, () => BeginCapture());
@@ -285,40 +316,96 @@ public partial class App : Application
         catch (Exception ex) { Logger.Log("FinalizePrintScreen", ex); }
     }
 
-    private async Task CheckForUpdatesAsync()
+    // ===== Updates (UpdateService) =====
+
+    /// <summary>
+    /// The update's line in the tray menu, which follows its state: Update to v… →
+    /// Downloading… N% → Restart to update; then What's new and Skip this version.
+    /// A copy not installed by the setup (dev build) just links to the release page.
+    /// </summary>
+    private void AddUpdateItems(TrayMenuWindow menu, string version)
+    {
+        if (!UpdateService.IsInstalled)
+        {
+            menu.AddItem(string.Format(Strings.Tray_Menu_Update, version), "", OpenReleasesPage, badge: true);
+            return;
+        }
+        switch (_updates.State)
+        {
+            case UpdateService.Step.Downloading:
+                menu.AddItem(string.Format(Strings.Tray_Menu_UpdateDownloading, (int)(_updates.Progress * 100)), "", () => { }, badge: true);
+                break;
+            case UpdateService.Step.Ready:
+                menu.AddItem(Strings.Tray_Menu_UpdateRestart, version, InstallUpdateNow, badge: true);
+                break;
+            case UpdateService.Step.Installing:
+                menu.AddItem(Strings.Tray_Menu_UpdateInstalling, "", () => { }, badge: true);
+                break;
+            default:
+                menu.AddItem(string.Format(Strings.Tray_Menu_UpdateNow, version), "", () => _ = UpdateNowAsync(), badge: true);
+                break;
+        }
+        menu.AddItem(string.Format(Strings.Tray_Menu_UpdateWhatsNew, version), "", () => OpenUrl(UpdateService.ReleaseUrl(version)));
+        if (_updates.State is UpdateService.Step.Found or UpdateService.Step.Ready)
+            menu.AddItem(Strings.Tray_Menu_UpdateSkip, "", _updates.Skip);
+    }
+
+    /// <summary>"Update to v…": download if needed, then restart into the new version.</summary>
+    private async Task UpdateNowAsync()
+    {
+        if (!await _updates.DownloadAsync())
+        {
+            _tray.ShowBalloonTip(4000, "iPrtSc", Strings.Balloon_UpdateFailed, Forms.ToolTipIcon.Warning);
+            return;
+        }
+        InstallUpdateNow();
+    }
+
+    /// <summary>Starts the downloaded update and exits; the setup starts iPrtSc again.</summary>
+    private void InstallUpdateNow()
+    {
+        // Never in the middle of a recording or a capture: the menu still offers it afterwards.
+        if (_recording != null || _overlay != null)
+        {
+            _tray.ShowBalloonTip(4000, "iPrtSc", Strings.Balloon_UpdateBusy, Forms.ToolTipIcon.Info);
+            return;
+        }
+        if (_updates.Install(relaunch: true)) ExitApp(forUpdate: true);
+        else _tray.ShowBalloonTip(4000, "iPrtSc", Strings.Balloon_UpdateFailed, Forms.ToolTipIcon.Warning);
+    }
+
+    /// <summary>Keeps the tray badge and tooltip in step with the update, and says so once per step.</summary>
+    private void OnUpdateChanged()
     {
         try
         {
-            var result = await UpdateChecker.CheckAsync(_settings);
-            SettingsStore.Save(_settings); // persist throttle timestamp + cached latest version
+            bool badge = _updates.NewVersion != null;
+            var old = _tray.Icon;
+            _tray.Icon = IconFactory.CreateAppIcon(updateBadge: badge);
+            old?.Dispose();
+            _tray.Text = TrayTooltip();
 
-            if (!result.UpdateAvailable || _updateAvailable) return;
-
-            // Marshal UI changes (tray icon, tooltip) back onto the UI thread.
-            await Dispatcher.InvokeAsync(() =>
-            {
-                _updateAvailable = true;
-                _latestVersion = result.LatestVersion;
-                _updateTimer?.Stop(); // badge stays until restart; no need to keep polling
-
-
-
-                var old = _tray.Icon;
-                _tray.Icon = IconFactory.CreateAppIcon(updateBadge: true);
-                old?.Dispose();
-                _tray.Text = TrayTooltip();
-
-                _tray.ShowBalloonTip(4000, "iPrtSc",
-                    string.Format(Strings.Balloon_UpdateAvailable, result.LatestVersion),
-                    Forms.ToolTipIcon.Info);
-
-                Logger.Log($"Update available: {result.LatestVersion} (current {UpdateChecker.Current}).");
-            });
+            if (_updates.NewVersion is not { } v) return;
+            // Found: say so unless it downloads by itself. Ready (by itself): say when it installs.
+            string? note = null;
+            if (_updates.State == UpdateService.Step.Found && !(_updates.AutoMode && UpdateService.IsInstalled))
+                note = string.Format(Strings.Balloon_UpdateAvailable, v);
+            else if (_updates.State == UpdateService.Step.Ready && _updates.AutoMode)
+                note = string.Format(Strings.Balloon_UpdateReady, v);
+            if (note == null || _updateNotified == v + _updates.State) return;
+            _updateNotified = v + _updates.State;
+            _tray.ShowBalloonTip(4000, "iPrtSc", note, Forms.ToolTipIcon.Info);
         }
-        catch (Exception ex)
+        catch (Exception ex) { Logger.Log("OnUpdateChanged", ex); }
+    }
+
+    private static void OpenUrl(string url)
+    {
+        try
         {
-            Logger.Log("CheckForUpdatesAsync", ex);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
         }
+        catch (Exception ex) { Logger.Log("OpenUrl", ex); }
     }
 
     private void OpenSettings()
@@ -337,10 +424,19 @@ public partial class App : Application
         try
         {
             var working = _settings.Clone();
-            var win = new SettingsWindow(working);
+            var win = new SettingsWindow(working, _updates);
             if (win.ShowDialog() == true)
             {
+                // Update state may have moved on while the dialog was open (Check now works
+                // on the live settings): keep it; only the mode comes from the dialog.
+                working.LastUpdateCheckUtc = _settings.LastUpdateCheckUtc;
+                working.LatestVersionSeen = _settings.LatestVersionSeen;
+                working.SkippedUpdateVersion = _settings.SkippedUpdateVersion;
+                working.PendingUpdateVersion = _settings.PendingUpdateVersion;
+                working.PendingUpdateSha256 = _settings.PendingUpdateSha256;
+                working.UpdateInstallTried = _settings.UpdateInstallTried;
                 _settings = working;
+                _updates?.ModeChanged();
                 SettingsStore.Save(_settings);
                 AutoStart.Apply(_settings.AutoStart);
                 Localization.Apply(_settings.UiLanguage);
@@ -374,20 +470,12 @@ public partial class App : Application
 
     private void OpenAbout()
     {
-        try { new AboutWindow().ShowDialog(); }
+        try { new AboutWindow(_updates?.NewVersion).ShowDialog(); }
         catch (Exception ex) { Logger.Log("OpenAbout", ex); }
     }
 
-    /// <summary>Opens the GitHub releases page so the user can download a pending update.</summary>
-    private void OpenReleasesPage()
-    {
-        try
-        {
-            System.Diagnostics.Process.Start(
-                new System.Diagnostics.ProcessStartInfo(UpdateChecker.ReleasesUrl) { UseShellExecute = true });
-        }
-        catch (Exception ex) { Logger.Log("OpenReleasesPage", ex); }
-    }
+    /// <summary>Opens the GitHub releases page (a copy that can't update itself, e.g. a dev build).</summary>
+    private void OpenReleasesPage() => OpenUrl(UpdateService.ReleasesUrl);
 
     /// <summary>
     /// Copies the monitor under the cursor straight to the clipboard (and to History) with no
@@ -490,9 +578,15 @@ public partial class App : Application
         }
     }
 
-    private void ExitApp()
+    /// <param name="forUpdate">The update's setup is already running (it brings iPrtSc back).</param>
+    private void ExitApp() => ExitApp(forUpdate: false);
+
+    private void ExitApp(bool forUpdate)
     {
-        Logger.Log("Exiting via tray.");
+        Logger.Log(forUpdate ? "Exiting for the update." : "Exiting via tray.");
+        // Updating by itself: a downloaded update installs as iPrtSc closes (no restart after).
+        if (!forUpdate && _updates is { AutoMode: true, State: UpdateService.Step.Ready })
+            _updates.Install(relaunch: false);
         _tray.Visible = false;
         _tray.Dispose();
         _hotkey.Dispose();

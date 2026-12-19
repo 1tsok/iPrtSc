@@ -610,4 +610,82 @@
   <data name="Settings_Diag_SizeKb" xml:space="preserve">
     <value>{0} KB</value>
   </data>
+  <data name="Tray_Menu_UpdateNow" xml:space="preserve">
+    <value>Auf v{0} aktualisieren</value>
+  </data>
+  <data name="Tray_Menu_UpdateDownloading" xml:space="preserve">
+    <value>Update wird geladen… {0} %</value>
+  </data>
+  <data name="Tray_Menu_UpdateRestart" xml:space="preserve">
+    <value>Neu starten und aktualisieren</value>
+  </data>
+  <data name="Tray_Menu_UpdateInstalling" xml:space="preserve">
+    <value>Wird aktualisiert…</value>
+  </data>
+  <data name="Tray_Menu_UpdateWhatsNew" xml:space="preserve">
+    <value>Neu in v{0}</value>
+  </data>
+  <data name="Tray_Menu_UpdateSkip" xml:space="preserve">
+    <value>Diese Version überspringen</value>
+  </data>
+  <data name="Tray_TooltipUpdateDownloading" xml:space="preserve">
+    <value>iPrtSc v{0} - Update {1} wird geladen ({2} %)</value>
+  </data>
+  <data name="Tray_TooltipUpdateReady" xml:space="preserve">
+    <value>iPrtSc v{0} - Update {1} bereit zur Installation</value>
+  </data>
+  <data name="Balloon_UpdateReady" xml:space="preserve">
+    <value>Version {0} ist geladen. Sie wird beim nächsten Start von iPrtSc installiert oder sofort über das Taskleistenmenü.</value>
+  </data>
+  <data name="Balloon_UpdateFailed" xml:space="preserve">
+    <value>Das Update konnte nicht geladen werden. Versuchen Sie es später erneut.</value>
+  </data>
+  <data name="Balloon_UpdateBusy" xml:space="preserve">
+    <value>Beenden Sie zuerst die Aufnahme oder den Screenshot und aktualisieren Sie dann über das Taskleistenmenü.</value>
+  </data>
+  <data name="Settings_Updates_Label" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Settings_Updates_Ask" xml:space="preserve">
+    <value>Nachfragen</value>
+  </data>
+  <data name="Settings_Updates_Auto" xml:space="preserve">
+    <value>Automatisch</value>
+  </data>
+  <data name="Settings_Updates_Off" xml:space="preserve">
+    <value>Aus</value>
+  </data>
+  <data name="Settings_Updates_AutoHelp" xml:space="preserve">
+    <value>Lädt neue Versionen im Hintergrund und installiert sie beim nächsten Start von iPrtSc oder beim Beenden.</value>
+  </data>
+  <data name="Settings_Updates_AskHelp" xml:space="preserve">
+    <value>Zeigt eine neue Version im Taskleistenmenü; sie wird geladen und installiert, wenn Sie „Aktualisieren“ wählen.</value>
+  </data>
+  <data name="Settings_Updates_OffHelp" xml:space="preserve">
+    <value>iPrtSc sucht nicht selbst nach neuen Versionen; verwenden Sie „Jetzt prüfen“.</value>
+  </data>
+  <data name="Settings_Updates_Check" xml:space="preserve">
+    <value>Jetzt prüfen</value>
+  </data>
+  <data name="Settings_Updates_Checking" xml:space="preserve">
+    <value>Suche nach Updates…</value>
+  </data>
+  <data name="Settings_Updates_Available" xml:space="preserve">
+    <value>Version {0} ist verfügbar.</value>
+  </data>
+  <data name="Settings_Updates_Downloading" xml:space="preserve">
+    <value>Version {0} wird geladen… {1} %</value>
+  </data>
+  <data name="Settings_Updates_Ready" xml:space="preserve">
+    <value>Version {0} ist geladen und bereit zur Installation.</value>
+  </data>
+  <data name="Settings_Updates_UpToDate" xml:space="preserve">
+    <value>Version {0} ist aktuell · geprüft {1}</value>
+  </data>
+  <data name="Settings_Updates_Failed" xml:space="preserve">
+    <value>Updates konnten nicht geprüft werden. Versuchen Sie es später erneut.</value>
+  </data>
+  <data name="Balloon_Updated" xml:space="preserve">
+    <value>iPrtSc wurde auf {0} aktualisiert. Klicken Sie, um die Neuerungen zu sehen.</value>
+  </data>
 </root>

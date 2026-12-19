@@ -610,4 +610,82 @@
   <data name="Settings_Diag_SizeKb" xml:space="preserve">
     <value>{0} КБ</value>
   </data>
+  <data name="Tray_Menu_UpdateNow" xml:space="preserve">
+    <value>Оновити до v{0}</value>
+  </data>
+  <data name="Tray_Menu_UpdateDownloading" xml:space="preserve">
+    <value>Завантаження оновлення… {0}%</value>
+  </data>
+  <data name="Tray_Menu_UpdateRestart" xml:space="preserve">
+    <value>Перезапустити й оновити</value>
+  </data>
+  <data name="Tray_Menu_UpdateInstalling" xml:space="preserve">
+    <value>Оновлення…</value>
+  </data>
+  <data name="Tray_Menu_UpdateWhatsNew" xml:space="preserve">
+    <value>Що нового у v{0}</value>
+  </data>
+  <data name="Tray_Menu_UpdateSkip" xml:space="preserve">
+    <value>Пропустити цю версію</value>
+  </data>
+  <data name="Tray_TooltipUpdateDownloading" xml:space="preserve">
+    <value>iPrtSc v{0} - завантаження оновлення {1} ({2}%)</value>
+  </data>
+  <data name="Tray_TooltipUpdateReady" xml:space="preserve">
+    <value>iPrtSc v{0} - оновлення {1} готове до встановлення</value>
+  </data>
+  <data name="Balloon_UpdateReady" xml:space="preserve">
+    <value>Версію {0} завантажено. Вона встановиться під час наступного запуску iPrtSc або одразу з меню в треї.</value>
+  </data>
+  <data name="Balloon_UpdateFailed" xml:space="preserve">
+    <value>Не вдалося завантажити оновлення. Спробуйте пізніше.</value>
+  </data>
+  <data name="Balloon_UpdateBusy" xml:space="preserve">
+    <value>Спершу завершіть запис або знімок, потім оновіть з меню в треї.</value>
+  </data>
+  <data name="Settings_Updates_Label" xml:space="preserve">
+    <value>Оновлення</value>
+  </data>
+  <data name="Settings_Updates_Ask" xml:space="preserve">
+    <value>Питати</value>
+  </data>
+  <data name="Settings_Updates_Auto" xml:space="preserve">
+    <value>Автоматично</value>
+  </data>
+  <data name="Settings_Updates_Off" xml:space="preserve">
+    <value>Вимкнено</value>
+  </data>
+  <data name="Settings_Updates_AutoHelp" xml:space="preserve">
+    <value>Завантажує нові версії у фоні та встановлює їх під час наступного запуску iPrtSc або коли ви з нього виходите.</value>
+  </data>
+  <data name="Settings_Updates_AskHelp" xml:space="preserve">
+    <value>Показує нову версію в меню трею; вона завантажиться й встановиться, коли ви оберете «Оновити».</value>
+  </data>
+  <data name="Settings_Updates_OffHelp" xml:space="preserve">
+    <value>iPrtSc сам не шукає нових версій; скористайтеся кнопкою «Перевірити зараз».</value>
+  </data>
+  <data name="Settings_Updates_Check" xml:space="preserve">
+    <value>Перевірити зараз</value>
+  </data>
+  <data name="Settings_Updates_Checking" xml:space="preserve">
+    <value>Перевірка оновлень…</value>
+  </data>
+  <data name="Settings_Updates_Available" xml:space="preserve">
+    <value>Доступна версія {0}.</value>
+  </data>
+  <data name="Settings_Updates_Downloading" xml:space="preserve">
+    <value>Завантаження версії {0}… {1}%</value>
+  </data>
+  <data name="Settings_Updates_Ready" xml:space="preserve">
+    <value>Версію {0} завантажено, вона готова до встановлення.</value>
+  </data>
+  <data name="Settings_Updates_UpToDate" xml:space="preserve">
+    <value>Версія {0} остання · перевірено {1}</value>
+  </data>
+  <data name="Settings_Updates_Failed" xml:space="preserve">
+    <value>Не вдалося перевірити оновлення. Спробуйте пізніше.</value>
+  </data>
+  <data name="Balloon_Updated" xml:space="preserve">
+    <value>iPrtSc оновлено до {0}. Клацніть, щоб побачити, що нового.</value>
+  </data>
 </root>
