@@ -29,14 +29,36 @@ namespace iPrtSc.Recording;
 ///
 /// Frames arrive only when the screen changes, so the file is variable-frame-rate: a still
 /// screen costs nothing yet keeps its full length (the last frame simply stays up), and the
-/// last frame is repeated at Stop so the video runs right to the end.
+/// last frame is repeated at Stop so the video runs right to the end. Frames never come
+/// faster than the chosen rate: one that comes early waits for its turn, and only the newest
+/// waiting frame is kept.
 ///
 /// With an <see cref="AudioCapture"/> the file also gets an AAC track, paced by the same
 /// QPC clock as the frames so sound and picture stay together.
 /// </summary>
 public sealed class ScreenRecorder : IDisposable
 {
-    public const int Fps = 30;
+    /// <summary>Frame rates offered for recording; the first frame never waits, later ones keep to the rate.</summary>
+    public static readonly int[] FpsChoices = { 12, 24, 30, 60 };
+    public const int DefaultFps = 30;
+
+    /// <summary>The offered rate closest to <paramref name="fps"/>.</summary>
+    public static int NormalizeFps(int fps)
+    {
+        int best = DefaultFps;
+        foreach (int f in FpsChoices)
+            if (Math.Abs(f - fps) < Math.Abs(best - fps)) best = f;
+        return best;
+    }
+
+    // A frame this much early still counts as on time: capture timestamps jitter around vsync,
+    // and a 60 Hz screen must still give 60 fps.
+    private static readonly TimeSpan FrameSlack = TimeSpan.FromMilliseconds(2);
+
+    private readonly int _fps;
+    private readonly TimeSpan _interval;
+    private readonly Timer _dueTimer;
+    private TimeSpan _nextDue;               // earliest time for the next frame (a grid, so no drift)
 
     private static readonly TimeSpan AudioChunk = TimeSpan.FromMilliseconds(20);
     private const int AudioChunkSamples = AudioCapture.SampleRate / 50 * AudioCapture.Channels;
@@ -78,11 +100,17 @@ public sealed class ScreenRecorder : IDisposable
 
     private readonly Stopwatch _clock = new();
 
-    public ScreenRecorder(string outputPath, AudioCapture? audio = null)
+    public ScreenRecorder(string outputPath, AudioCapture? audio = null, int fps = DefaultFps)
     {
         _path = outputPath;
         _audio = audio;
+        _fps = NormalizeFps(fps);
+        _interval = TimeSpan.FromTicks(TimeSpan.TicksPerSecond / _fps);
+        _dueTimer = new Timer(_ => ServeVideo());
     }
+
+    /// <summary>Frame rate the video is recorded at.</summary>
+    public int Fps => _fps;
 
     /// <summary>Length of the video so far.</summary>
     public TimeSpan Elapsed => _clock.Elapsed;
@@ -289,7 +317,7 @@ public sealed class ScreenRecorder : IDisposable
         _stream = await FileRandomAccessStream.OpenAsync(_path, FileAccessMode.ReadWrite,
             StorageOpenOptions.None, FileOpenDisposition.CreateAlways);
         var transcoder = new MediaTranscoder { HardwareAccelerationEnabled = hardware };
-        var profile = BuildProfile(region.Width, region.Height, withAudio: _audio != null);
+        var profile = BuildProfile(region.Width, region.Height, withAudio: _audio != null, _fps);
         var prep = await transcoder.PrepareMediaStreamSourceTranscodeAsync(_source, _stream, profile);
         if (!prep.CanTranscode)
             throw new InvalidOperationException($"Encoder unavailable: {prep.FailureReason}.");
@@ -304,7 +332,7 @@ public sealed class ScreenRecorder : IDisposable
         _session.StartCapture();
         _clock.Start();
         _transcode = _prepared.TranscodeAsync().AsTask();
-        Logger.Log($"Recording {_region.Width}x{_region.Height} at ({_region.X},{_region.Y}) to {_path}, audio={_audio != null}");
+        Logger.Log($"Recording {_region.Width}x{_region.Height} at ({_region.X},{_region.Y}) {_fps} fps to {_path}, audio={_audio != null}");
     }
 
     /// <summary>Prepares and starts in one go.</summary>
@@ -315,18 +343,19 @@ public sealed class ScreenRecorder : IDisposable
     }
 
     /// <summary>H.264 (+ AAC) MP4 settings for screen content of the given size (also used when trimming).</summary>
-    public static MediaEncodingProfile BuildProfile(int w, int h, bool withAudio)
+    public static MediaEncodingProfile BuildProfile(int w, int h, bool withAudio, int fps = DefaultFps)
     {
+        fps = NormalizeFps(fps);
         var video = VideoEncodingProperties.CreateH264();
         video.Width = (uint)w;
         video.Height = (uint)h;
-        video.FrameRate.Numerator = Fps;
+        video.FrameRate.Numerator = (uint)fps;
         video.FrameRate.Denominator = 1;
         video.PixelAspectRatio.Numerator = 1;
         video.PixelAspectRatio.Denominator = 1;
         // Screen content is mostly flat areas and sharp text: ~0.12 bit per pixel per frame
         // keeps text crisp (7.5 Mbit/s for 1080p30), clamped for tiny and huge regions.
-        video.Bitrate = (uint)Math.Clamp((long)w * h * Fps * 12 / 100, 1_000_000, 40_000_000);
+        video.Bitrate = (uint)Math.Clamp((long)w * h * fps * 12 / 100, 1_000_000, 40_000_000);
 
         return new MediaEncodingProfile
         {
@@ -462,8 +491,27 @@ public sealed class ScreenRecorder : IDisposable
                 if (_videoRequest == null) return;
                 if (_pending != null)
                 {
-                    tex = _pending;
                     time = _pendingTime;
+                    if (_last != null && !_stopping)
+                    {
+                        // Keep to the frame rate: a frame that came early waits (the timer
+                        // brings it back) and goes out on its turn; a newer one replaces it.
+                        if (time < _nextDue - FrameSlack)
+                        {
+                            var wait = _nextDue - QpcNow();
+                            if (wait > TimeSpan.Zero)
+                            {
+                                _dueTimer.Change(wait, Timeout.InfiniteTimeSpan);
+                                return;
+                            }
+                            time = _nextDue;
+                        }
+                    }
+                    // Never at or before the previous frame (a timer-sent frame took its turn's time).
+                    if (_last != null && time <= _lastTime) time = _lastTime + TimeSpan.FromMilliseconds(1);
+                    _nextDue = _last == null ? time + _interval : _nextDue + _interval;
+                    if (_nextDue <= time) _nextDue = time + _interval;   // after a still stretch
+                    tex = _pending;
                     _pending = null;
                 }
                 else if (_stopping)
@@ -604,6 +652,7 @@ public sealed class ScreenRecorder : IDisposable
     public void Dispose()
     {
         lock (_gate) { _stopping = true; }
+        _dueTimer.Dispose();
         _firstFrame.Set();
         ServeVideo();
         // The capture objects and the file stream were made on a pool thread (MTA); on

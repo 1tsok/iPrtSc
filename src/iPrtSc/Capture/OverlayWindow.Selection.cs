@@ -105,6 +105,7 @@ public partial class OverlayWindow
     private void ShowToolBar()
     {
         (_recordOnly ? RecPanel : ToolPanel).Visibility = Visibility.Visible;
+        if (_recordOnly) UpdateFpsChip();
         PositionPanels();
     }
 

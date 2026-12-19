@@ -535,6 +535,12 @@
   <data name="Overlay_Rec_RatioTip" xml:space="preserve">
     <value>Rahmen auf dieses Format setzen</value>
   </data>
+  <data name="Overlay_Rec_Fps" xml:space="preserve">
+    <value>{0} fps</value>
+  </data>
+  <data name="Overlay_Rec_FpsTip" xml:space="preserve">
+    <value>Bilder pro Sekunde</value>
+  </data>
   <data name="Trim_WindowTitle" xml:space="preserve">
     <value>iPrtSc — Aufnahme {0}</value>
   </data>

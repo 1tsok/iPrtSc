@@ -535,6 +535,12 @@
   <data name="Overlay_Rec_RatioTip" xml:space="preserve">
     <value>Ajustar el marco a esta proporción</value>
   </data>
+  <data name="Overlay_Rec_Fps" xml:space="preserve">
+    <value>{0} fps</value>
+  </data>
+  <data name="Overlay_Rec_FpsTip" xml:space="preserve">
+    <value>Fotogramas por segundo</value>
+  </data>
   <data name="Trim_WindowTitle" xml:space="preserve">
     <value>iPrtSc — grabación {0}</value>
   </data>

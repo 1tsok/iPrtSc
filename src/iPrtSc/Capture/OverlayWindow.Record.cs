@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using Drawing = System.Drawing;
 
@@ -45,6 +46,40 @@ public partial class OverlayWindow
     }
 
     private void OnRecCancel(object sender, RoutedEventArgs e) => Close();
+
+    /// <summary>Opens the frame-rate list over the chip; the pick is kept for later recordings.</summary>
+    private void OnRecFps(object sender, RoutedEventArgs e)
+    {
+        int current = Recording.ScreenRecorder.NormalizeFps(_settings.RecordFps);
+        var menu = new ContextMenu { Style = (Style)FindResource("CtxMenu"), MinWidth = 96 };
+        // Highest first, so the list reads down from the most fluid.
+        for (int i = Recording.ScreenRecorder.FpsChoices.Length - 1; i >= 0; i--)
+        {
+            int fps = Recording.ScreenRecorder.FpsChoices[i];
+            var mi = new MenuItem
+            {
+                Header = FpsLabel(fps),
+                InputGestureText = fps == current ? "✓" : "",
+                Style = (Style)FindResource("CtxItem")
+            };
+            mi.Click += (_, _) =>
+            {
+                _settings.RecordFps = fps;
+                SettingsStore.Save(_settings);
+                UpdateFpsChip();
+                PositionPanels();   // the chip's width may change
+            };
+            menu.Items.Add(mi);
+        }
+        menu.PlacementTarget = RecFps;
+        menu.Placement = _toolsAbove ? PlacementMode.Bottom : PlacementMode.Top;
+        menu.IsOpen = true;
+    }
+
+    private static string FpsLabel(int fps) => string.Format(Strings.Overlay_Rec_Fps, fps);
+
+    private void UpdateFpsChip() =>
+        RecFpsText.Text = FpsLabel(Recording.ScreenRecorder.NormalizeFps(_settings.RecordFps));
 
     private void SetRecSelection(Rect r)
     {

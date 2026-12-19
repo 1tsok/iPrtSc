@@ -39,13 +39,15 @@ public partial class TrimWindow : Window
     public event Action<bool>? RetakeRequested;
     public event Action<Exception>? Failed;
 
-    public TrimWindow(string source, Drawing.Rectangle region, Drawing.Rectangle monitor, AppSettings settings, TimeSpan knownDuration)
+    public TrimWindow(string source, Drawing.Rectangle region, Drawing.Rectangle monitor, AppSettings settings, TimeSpan knownDuration, int fps)
     {
         InitializeComponent();
         _source = source;
         _region = region;
         _monitor = monitor;
         _settings = settings;
+        // What the saved file will be: the recorded size (cuts keep it) and frame rate.
+        InfoText.Text = $"{region.Width}×{region.Height} · {string.Format(Strings.Overlay_Rec_Fps, fps)}";
         _duration = _end = knownDuration;
         Title = string.Format(Strings.Trim_WindowTitle, knownDuration.ToString(knownDuration.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss"));
         try
@@ -472,6 +474,7 @@ public partial class TrimWindow : Window
         CopyBtn.IsEnabled = SaveBtn.IsEnabled = GifBtn.IsEnabled = DiscardBtn.IsEnabled = PlayBtn.IsEnabled = NewBtn.IsEnabled = !on;
         BusyText.Text = string.Format(Strings.Trim_Saving, 0);
         BusyText.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        InfoChip.Visibility = on ? Visibility.Collapsed : Visibility.Visible;   // the progress takes its place
     }
 
     private static void TryDelete(string path)

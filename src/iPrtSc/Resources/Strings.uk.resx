@@ -535,6 +535,12 @@
   <data name="Overlay_Rec_RatioTip" xml:space="preserve">
     <value>Задати рамці ці пропорції</value>
   </data>
+  <data name="Overlay_Rec_Fps" xml:space="preserve">
+    <value>{0} к/с</value>
+  </data>
+  <data name="Overlay_Rec_FpsTip" xml:space="preserve">
+    <value>Кадрів за секунду</value>
+  </data>
   <data name="Trim_WindowTitle" xml:space="preserve">
     <value>iPrtSc — запис {0}</value>
   </data>

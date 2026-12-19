@@ -71,6 +71,9 @@ public class AppSettings
     /// <summary>Record the default microphone into the video.</summary>
     public bool RecordMicrophone { get; set; } = false;
 
+    /// <summary>Video frame rate: 12, 24, 30 or 60 frames per second.</summary>
+    public int RecordFps { get; set; } = 30;
+
     /// <summary>Optional hotkey that goes straight to picking a region to record; "" =&gt; none.</summary>
     public string RecordHotkeyKey { get; set; } = "";
 
@@ -141,6 +144,7 @@ public class AppSettings
         VideoFolder = VideoFolder,
         RecordSystemAudio = RecordSystemAudio,
         RecordMicrophone = RecordMicrophone,
+        RecordFps = RecordFps,
         RecordHotkeyKey = RecordHotkeyKey,
         RecordHotkeyModifiers = RecordHotkeyModifiers,
         GifQuality = GifQuality,

@@ -76,6 +76,14 @@ internal static class VideoExport
         }
     }
 
+    /// <summary>The recording's frame rate (as it was recorded), so a cut keeps it.</summary>
+    private static int FpsOf(VideoEncodingProperties? video)
+    {
+        if (video == null || video.FrameRate.Numerator == 0 || video.FrameRate.Denominator == 0)
+            return ScreenRecorder.DefaultFps;
+        return ScreenRecorder.NormalizeFps((int)Math.Round((double)video.FrameRate.Numerator / video.FrameRate.Denominator));
+    }
+
     /// <summary>Cuts the range on the software encoder (MediaTranscoder's trim, no GPU encoder).</summary>
     private static async Task SaveSoftwareAsync(StorageFile src, string target, TimeSpan start, TimeSpan end,
                                                 TimeSpan duration, IProgress<int>? progress)
@@ -84,6 +92,7 @@ internal static class VideoExport
         var info = await MediaEncodingProfile.CreateFromFileAsync(src);
         bool hasAudio = info.Audio != null;
         int w = (int)(info.Video?.Width ?? props.Width), h = (int)(info.Video?.Height ?? props.Height);
+        int fps = FpsOf(info.Video);
 
         var folder = await StorageFolder.GetFolderFromPathAsync(Path.GetDirectoryName(target)!);
         var file = await folder.CreateFileAsync(Path.GetFileName(target), CreationCollisionOption.ReplaceExisting);
@@ -95,7 +104,7 @@ internal static class VideoExport
             // start 1 s, stop 3.5 s gives 2.5 s), not the amount cut off the end.
             TrimStopTime = end < duration ? end : duration
         };
-        var prep = await transcoder.PrepareFileTranscodeAsync(src, file, ScreenRecorder.BuildProfile(w, h, hasAudio));
+        var prep = await transcoder.PrepareFileTranscodeAsync(src, file, ScreenRecorder.BuildProfile(w, h, hasAudio, fps));
         if (!prep.CanTranscode)
             throw new InvalidOperationException($"Trim failed: {prep.FailureReason}.");
         var op = prep.TranscodeAsync();
@@ -118,7 +127,7 @@ internal static class VideoExport
         // screen-content video settings. The sound track, when the recording has one, is re-encoded as AAC.
         var props = clip.GetVideoEncodingProperties();
         bool hasAudio = clip.EmbeddedAudioTracks.Count > 0;
-        var ourProfile = ScreenRecorder.BuildProfile((int)props.Width, (int)props.Height, hasAudio);
+        var ourProfile = ScreenRecorder.BuildProfile((int)props.Width, (int)props.Height, hasAudio, FpsOf(props));
         var profile = MediaEncodingProfile.CreateMp4(VideoEncodingQuality.Auto);
         var ours = ourProfile.Video;
         profile.Video.Width = ours.Width;

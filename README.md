@@ -191,6 +191,7 @@ Settings live in `%AppData%\iPrtSc\settings.json` and are editable from the in-a
 - `GifQuality` / `GifFps` - last GIF choice: 0 small (480 px), 1 medium (720 px), 2 high (full size); 12 or 24 frames per second.
 - `VideoFolder` - where recordings are saved; empty for `Videos\iPrtSc`.
 - `RecordSystemAudio` / `RecordMicrophone` - record the computer's sound and/or the microphone.
+- `RecordFps` - video frame rate: 12, 24, 30 (default) or 60; picked on the record bar before recording.
 
 > A hotkey without a modifier (e.g. `Home`) is captured globally, so that key won't perform its normal function in other apps while iPrtSc is running.
 
