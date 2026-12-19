@@ -39,9 +39,13 @@ public partial class SettingsWindow : Window
     private string? _folder;     // null => default
     private string _accent;
 
-    public SettingsWindow(AppSettings working)
+    private readonly UpdateService? _updates;
+    private bool _checking;
+
+    public SettingsWindow(AppSettings working, UpdateService? updates = null)
     {
         InitializeComponent();
+        _updates = updates;
 
         // Never let the auto-sized window grow past the screen, so the pinned Save/Cancel
         // bar stays on-screen and the body scrolls instead.
@@ -103,6 +107,70 @@ public partial class SettingsWindow : Window
 
         BuildAccentSwatches();
         BuildLanguageList(working.UiLanguage);
+
+        (working.UpdateMode switch
+        {
+            "ask" => UpdAsk,
+            "off" => UpdOff,
+            _ => UpdAuto
+        }).IsChecked = true;
+        if (_updates != null)
+        {
+            _updates.Changed += ShowUpdateStatus;
+            Closed += (_, _) => _updates.Changed -= ShowUpdateStatus;
+        }
+        ShowUpdateStatus();
+    }
+
+    // ---- Updates ----
+
+    private string SelectedUpdateMode =>
+        UpdAsk.IsChecked == true ? "ask" : UpdOff.IsChecked == true ? "off" : "auto";
+
+    private void OnUpdateModeChanged(object sender, RoutedEventArgs e)
+    {
+        if (UpdateModeHelp == null) return;   // still loading
+        UpdateModeHelp.Text = SelectedUpdateMode switch
+        {
+            "ask" => Strings.Settings_Updates_AskHelp,
+            "off" => Strings.Settings_Updates_OffHelp,
+            _ => Strings.Settings_Updates_AutoHelp
+        };
+    }
+
+    /// <summary>"Version 1.3.5 · checked 14:02", or what a check or download is doing now.</summary>
+    private void ShowUpdateStatus()
+    {
+        OnUpdateModeChanged(this, new RoutedEventArgs());
+        string text;
+        if (_checking) text = Strings.Settings_Updates_Checking;
+        else if (_updates?.NewVersion is { } v)
+            text = _updates.State switch
+            {
+                UpdateService.Step.Downloading => string.Format(Strings.Settings_Updates_Downloading, v, (int)(_updates.Progress * 100)),
+                UpdateService.Step.Ready or UpdateService.Step.Installing => string.Format(Strings.Settings_Updates_Ready, v),
+                _ => string.Format(Strings.Settings_Updates_Available, v)
+            };
+        else if (_working.LastUpdateCheckUtc is { } last)
+            text = string.Format(Strings.Settings_Updates_UpToDate, UpdateService.Current,
+                last.ToLocalTime().ToString(last.ToLocalTime().Date == DateTime.Today ? "t" : "g"));
+        else text = string.Format(Strings.About_Version, UpdateService.Current);
+        UpdateStatusText.Text = text;
+    }
+
+    private async void OnCheckUpdates(object sender, RoutedEventArgs e)
+    {
+        if (_updates == null || _checking) return;
+        _checking = true;
+        CheckUpdatesButton.IsEnabled = false;
+        ShowUpdateStatus();
+        bool ok = await _updates.CheckAsync(manual: true);
+        _checking = false;
+        CheckUpdatesButton.IsEnabled = true;
+        // The check stamps the live settings; show that here too.
+        _working.LastUpdateCheckUtc = ok ? DateTime.UtcNow : _working.LastUpdateCheckUtc;
+        ShowUpdateStatus();
+        if (!ok) UpdateStatusText.Text = Strings.Settings_Updates_Failed;
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -556,6 +624,7 @@ public partial class SettingsWindow : Window
         _working.SaveFormat = FmtJpg.IsChecked == true ? "Jpeg" : "Png";
         _working.CopyToClipboardAlways = CopyOnSaveSwitch.IsChecked == true;
         _working.AutoStart = AutoStartSwitch.IsChecked == true;
+        _working.UpdateMode = SelectedUpdateMode;
         _working.UiLanguage = (LanguageBox.SelectedItem as ComboBoxItem)?.Tag as string ?? "";
         _working.AccentColor = _accent;
         _working.HistoryRetentionDays =

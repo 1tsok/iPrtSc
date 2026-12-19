@@ -27,7 +27,7 @@ public partial class AboutWindow : Window
         try
         {
             System.Diagnostics.Process.Start(
-                new System.Diagnostics.ProcessStartInfo(UpdateChecker.ReleasesUrl) { UseShellExecute = true });
+                new System.Diagnostics.ProcessStartInfo(UpdateService.ReleasesUrl) { UseShellExecute = true });
         }
         catch (Exception ex) { Logger.Log("AboutWindow.OnUpdateClick", ex); }
         Close();

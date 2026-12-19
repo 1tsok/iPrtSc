@@ -610,4 +610,82 @@
   <data name="Settings_Diag_SizeKb" xml:space="preserve">
     <value>{0} KB</value>
   </data>
+  <data name="Tray_Menu_UpdateNow" xml:space="preserve">
+    <value>Update to v{0}</value>
+  </data>
+  <data name="Tray_Menu_UpdateDownloading" xml:space="preserve">
+    <value>Downloading update… {0}%</value>
+  </data>
+  <data name="Tray_Menu_UpdateRestart" xml:space="preserve">
+    <value>Restart to update</value>
+  </data>
+  <data name="Tray_Menu_UpdateInstalling" xml:space="preserve">
+    <value>Updating…</value>
+  </data>
+  <data name="Tray_Menu_UpdateWhatsNew" xml:space="preserve">
+    <value>What's new in v{0}</value>
+  </data>
+  <data name="Tray_Menu_UpdateSkip" xml:space="preserve">
+    <value>Skip this version</value>
+  </data>
+  <data name="Tray_TooltipUpdateDownloading" xml:space="preserve">
+    <value>iPrtSc v{0} - downloading update {1} ({2}%)</value>
+  </data>
+  <data name="Tray_TooltipUpdateReady" xml:space="preserve">
+    <value>iPrtSc v{0} - update {1} ready to install</value>
+  </data>
+  <data name="Balloon_UpdateReady" xml:space="preserve">
+    <value>Version {0} is downloaded. It installs the next time iPrtSc starts, or now from the tray menu.</value>
+  </data>
+  <data name="Balloon_UpdateFailed" xml:space="preserve">
+    <value>Couldn't download the update. Try again later.</value>
+  </data>
+  <data name="Balloon_UpdateBusy" xml:space="preserve">
+    <value>Finish the recording or capture first, then update from the tray menu.</value>
+  </data>
+  <data name="Settings_Updates_Label" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Settings_Updates_Ask" xml:space="preserve">
+    <value>Ask first</value>
+  </data>
+  <data name="Settings_Updates_Auto" xml:space="preserve">
+    <value>Automatically</value>
+  </data>
+  <data name="Settings_Updates_Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Settings_Updates_AutoHelp" xml:space="preserve">
+    <value>Downloads new versions in the background and installs them the next time iPrtSc starts, or when you exit it.</value>
+  </data>
+  <data name="Settings_Updates_AskHelp" xml:space="preserve">
+    <value>Shows a new version in the tray menu; it downloads and installs when you choose Update.</value>
+  </data>
+  <data name="Settings_Updates_OffHelp" xml:space="preserve">
+    <value>iPrtSc doesn't look for new versions on its own; use Check now.</value>
+  </data>
+  <data name="Settings_Updates_Check" xml:space="preserve">
+    <value>Check now</value>
+  </data>
+  <data name="Settings_Updates_Checking" xml:space="preserve">
+    <value>Checking for updates…</value>
+  </data>
+  <data name="Settings_Updates_Available" xml:space="preserve">
+    <value>Version {0} is available.</value>
+  </data>
+  <data name="Settings_Updates_Downloading" xml:space="preserve">
+    <value>Downloading version {0}… {1}%</value>
+  </data>
+  <data name="Settings_Updates_Ready" xml:space="preserve">
+    <value>Version {0} is downloaded and ready to install.</value>
+  </data>
+  <data name="Settings_Updates_UpToDate" xml:space="preserve">
+    <value>Version {0} is the latest · checked {1}</value>
+  </data>
+  <data name="Settings_Updates_Failed" xml:space="preserve">
+    <value>Couldn't check for updates. Try again later.</value>
+  </data>
+  <data name="Balloon_Updated" xml:space="preserve">
+    <value>iPrtSc is updated to {0}. Click to see what's new.</value>
+  </data>
 </root>

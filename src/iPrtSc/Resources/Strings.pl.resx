@@ -610,4 +610,82 @@
   <data name="Settings_Diag_SizeKb" xml:space="preserve">
     <value>{0} KB</value>
   </data>
+  <data name="Tray_Menu_UpdateNow" xml:space="preserve">
+    <value>Zaktualizuj do v{0}</value>
+  </data>
+  <data name="Tray_Menu_UpdateDownloading" xml:space="preserve">
+    <value>Pobieranie aktualizacji… {0}%</value>
+  </data>
+  <data name="Tray_Menu_UpdateRestart" xml:space="preserve">
+    <value>Uruchom ponownie i zaktualizuj</value>
+  </data>
+  <data name="Tray_Menu_UpdateInstalling" xml:space="preserve">
+    <value>Aktualizowanie…</value>
+  </data>
+  <data name="Tray_Menu_UpdateWhatsNew" xml:space="preserve">
+    <value>Co nowego w v{0}</value>
+  </data>
+  <data name="Tray_Menu_UpdateSkip" xml:space="preserve">
+    <value>Pomiń tę wersję</value>
+  </data>
+  <data name="Tray_TooltipUpdateDownloading" xml:space="preserve">
+    <value>iPrtSc v{0} - pobieranie aktualizacji {1} ({2}%)</value>
+  </data>
+  <data name="Tray_TooltipUpdateReady" xml:space="preserve">
+    <value>iPrtSc v{0} - aktualizacja {1} gotowa do instalacji</value>
+  </data>
+  <data name="Balloon_UpdateReady" xml:space="preserve">
+    <value>Wersja {0} została pobrana. Zainstaluje się przy następnym uruchomieniu iPrtSc lub od razu z menu w zasobniku.</value>
+  </data>
+  <data name="Balloon_UpdateFailed" xml:space="preserve">
+    <value>Nie udało się pobrać aktualizacji. Spróbuj później.</value>
+  </data>
+  <data name="Balloon_UpdateBusy" xml:space="preserve">
+    <value>Najpierw zakończ nagrywanie lub zrzut, a potem zaktualizuj z menu w zasobniku.</value>
+  </data>
+  <data name="Settings_Updates_Label" xml:space="preserve">
+    <value>Aktualizacje</value>
+  </data>
+  <data name="Settings_Updates_Ask" xml:space="preserve">
+    <value>Pytaj</value>
+  </data>
+  <data name="Settings_Updates_Auto" xml:space="preserve">
+    <value>Automatycznie</value>
+  </data>
+  <data name="Settings_Updates_Off" xml:space="preserve">
+    <value>Wyłączone</value>
+  </data>
+  <data name="Settings_Updates_AutoHelp" xml:space="preserve">
+    <value>Pobiera nowe wersje w tle i instaluje je przy następnym uruchomieniu iPrtSc lub przy wyjściu z programu.</value>
+  </data>
+  <data name="Settings_Updates_AskHelp" xml:space="preserve">
+    <value>Pokazuje nową wersję w menu zasobnika; pobierze się i zainstaluje, gdy wybierzesz „Zaktualizuj”.</value>
+  </data>
+  <data name="Settings_Updates_OffHelp" xml:space="preserve">
+    <value>iPrtSc nie szuka nowych wersji sam; użyj przycisku „Sprawdź teraz”.</value>
+  </data>
+  <data name="Settings_Updates_Check" xml:space="preserve">
+    <value>Sprawdź teraz</value>
+  </data>
+  <data name="Settings_Updates_Checking" xml:space="preserve">
+    <value>Sprawdzanie aktualizacji…</value>
+  </data>
+  <data name="Settings_Updates_Available" xml:space="preserve">
+    <value>Dostępna jest wersja {0}.</value>
+  </data>
+  <data name="Settings_Updates_Downloading" xml:space="preserve">
+    <value>Pobieranie wersji {0}… {1}%</value>
+  </data>
+  <data name="Settings_Updates_Ready" xml:space="preserve">
+    <value>Wersja {0} jest pobrana i gotowa do instalacji.</value>
+  </data>
+  <data name="Settings_Updates_UpToDate" xml:space="preserve">
+    <value>Wersja {0} jest najnowsza · sprawdzono {1}</value>
+  </data>
+  <data name="Settings_Updates_Failed" xml:space="preserve">
+    <value>Nie udało się sprawdzić aktualizacji. Spróbuj później.</value>
+  </data>
+  <data name="Balloon_Updated" xml:space="preserve">
+    <value>iPrtSc zaktualizowano do {0}. Kliknij, aby zobaczyć, co nowego.</value>
+  </data>
 </root>

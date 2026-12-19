@@ -610,4 +610,82 @@
   <data name="Settings_Diag_SizeKb" xml:space="preserve">
     <value>{0} Ko</value>
   </data>
+  <data name="Tray_Menu_UpdateNow" xml:space="preserve">
+    <value>Mettre à jour vers v{0}</value>
+  </data>
+  <data name="Tray_Menu_UpdateDownloading" xml:space="preserve">
+    <value>Téléchargement de la mise à jour… {0} %</value>
+  </data>
+  <data name="Tray_Menu_UpdateRestart" xml:space="preserve">
+    <value>Redémarrer et mettre à jour</value>
+  </data>
+  <data name="Tray_Menu_UpdateInstalling" xml:space="preserve">
+    <value>Mise à jour…</value>
+  </data>
+  <data name="Tray_Menu_UpdateWhatsNew" xml:space="preserve">
+    <value>Nouveautés de la v{0}</value>
+  </data>
+  <data name="Tray_Menu_UpdateSkip" xml:space="preserve">
+    <value>Ignorer cette version</value>
+  </data>
+  <data name="Tray_TooltipUpdateDownloading" xml:space="preserve">
+    <value>iPrtSc v{0} - téléchargement de la mise à jour {1} ({2} %)</value>
+  </data>
+  <data name="Tray_TooltipUpdateReady" xml:space="preserve">
+    <value>iPrtSc v{0} - mise à jour {1} prête à installer</value>
+  </data>
+  <data name="Balloon_UpdateReady" xml:space="preserve">
+    <value>La version {0} est téléchargée. Elle s'installera au prochain démarrage d'iPrtSc, ou tout de suite depuis le menu de la zone de notification.</value>
+  </data>
+  <data name="Balloon_UpdateFailed" xml:space="preserve">
+    <value>Impossible de télécharger la mise à jour. Réessayez plus tard.</value>
+  </data>
+  <data name="Balloon_UpdateBusy" xml:space="preserve">
+    <value>Terminez d'abord l'enregistrement ou la capture, puis mettez à jour depuis le menu de la zone de notification.</value>
+  </data>
+  <data name="Settings_Updates_Label" xml:space="preserve">
+    <value>Mises à jour</value>
+  </data>
+  <data name="Settings_Updates_Ask" xml:space="preserve">
+    <value>Demander</value>
+  </data>
+  <data name="Settings_Updates_Auto" xml:space="preserve">
+    <value>Automatiquement</value>
+  </data>
+  <data name="Settings_Updates_Off" xml:space="preserve">
+    <value>Désactivées</value>
+  </data>
+  <data name="Settings_Updates_AutoHelp" xml:space="preserve">
+    <value>Télécharge les nouvelles versions en arrière-plan et les installe au prochain démarrage d'iPrtSc ou quand vous le quittez.</value>
+  </data>
+  <data name="Settings_Updates_AskHelp" xml:space="preserve">
+    <value>Affiche la nouvelle version dans le menu de la zone de notification ; elle se télécharge et s'installe quand vous choisissez Mettre à jour.</value>
+  </data>
+  <data name="Settings_Updates_OffHelp" xml:space="preserve">
+    <value>iPrtSc ne cherche pas de nouvelle version de lui-même ; utilisez Vérifier maintenant.</value>
+  </data>
+  <data name="Settings_Updates_Check" xml:space="preserve">
+    <value>Vérifier maintenant</value>
+  </data>
+  <data name="Settings_Updates_Checking" xml:space="preserve">
+    <value>Recherche de mises à jour…</value>
+  </data>
+  <data name="Settings_Updates_Available" xml:space="preserve">
+    <value>La version {0} est disponible.</value>
+  </data>
+  <data name="Settings_Updates_Downloading" xml:space="preserve">
+    <value>Téléchargement de la version {0}… {1} %</value>
+  </data>
+  <data name="Settings_Updates_Ready" xml:space="preserve">
+    <value>La version {0} est téléchargée et prête à installer.</value>
+  </data>
+  <data name="Settings_Updates_UpToDate" xml:space="preserve">
+    <value>La version {0} est la plus récente · vérifié {1}</value>
+  </data>
+  <data name="Settings_Updates_Failed" xml:space="preserve">
+    <value>Impossible de vérifier les mises à jour. Réessayez plus tard.</value>
+  </data>
+  <data name="Balloon_Updated" xml:space="preserve">
+    <value>iPrtSc est mis à jour vers {0}. Cliquez pour voir les nouveautés.</value>
+  </data>
 </root>

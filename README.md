@@ -42,7 +42,7 @@
 
 ## Install
 
-Download the latest `iPrtSc-Setup-x.y.z.exe` from [Releases](https://github.com/1tsok/iPrtSc/releases) and run it. It installs per-machine (one UAC prompt, so it shows up in Windows Settings > Installed apps) and bundles the .NET runtime - nothing else to install.
+Download the latest `iPrtSc-Setup-x.y.z.exe` from [Releases](https://github.com/1tsok/iPrtSc/releases) and run it. It installs for the current user (no admin rights, listed in Windows Settings > Installed apps) and bundles the .NET runtime - nothing else to install. From then on iPrtSc updates itself. Upgrading from 1.3.x removes the old Program Files copy once (one UAC prompt); your settings stay.
 
 ---
 
@@ -105,7 +105,7 @@ Download the latest `iPrtSc-Setup-x.y.z.exe` from [Releases](https://github.com/
 - **Runs in the tray** with optional autostart at sign-in.
 - **Dark, Fluent-style UI** throughout, with a configurable accent colour.
 - **Six interface languages** - English, Ukrainian, Polish, German, Spanish and French. Follows Windows by default; change it in Settings. Translations were written without native review, so corrections are welcome via issues or pull requests.
-- **Update notifications** in the tray when a new version is available.
+- **Updates itself** - new versions download in the background and install the next time iPrtSc starts (or right away from the tray menu). Settings > System switches this to "Ask first" or "Off". Only setups signed with the project key install.
 - **Diagnostics** - Settings > Diagnostics copies the log as a file, ready to paste into a chat or bug report, or opens it.
 
 </details>
@@ -192,6 +192,7 @@ Settings live in `%AppData%\iPrtSc\settings.json` and are editable from the in-a
 - `VideoFolder` - where recordings are saved; empty for `Videos\iPrtSc`.
 - `RecordSystemAudio` / `RecordMicrophone` - record the computer's sound and/or the microphone.
 - `RecordFps` - video frame rate: 12, 24, 30 (default) or 60; picked on the record bar before recording.
+- `UpdateMode` - `auto` (default), `ask` or `off`.
 
 > A hotkey without a modifier (e.g. `Home`) is captured globally, so that key won't perform its normal function in other apps while iPrtSc is running.
 
@@ -210,6 +211,8 @@ To produce the installer (requires Inno Setup 6):
 ```powershell
 .\installer\build-installer.ps1
 ```
+
+It also writes `installer\Output\latest.json`, signed with the update key (`%USERPROFILE%\.iprtsc\update-signing-key.pem`, made once with `dotnet run --project tools\UpdateSigner -- keygen <path>`; keep it safe and out of the repo). Attach both the setup and `latest.json` to the GitHub release `v<version>`: installed copies read `releases/latest/download/latest.json`.
 
 </details>
 

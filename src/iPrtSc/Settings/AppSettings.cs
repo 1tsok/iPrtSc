@@ -90,15 +90,26 @@ public class AppSettings
     /// to claim the Print Screen hotkey, so it owes a restore when that hotkey is released.</summary>
     public bool RestoreSnippingToolWhenReleased { get; set; } = false;
 
-    /// <summary>UTC of the last GitHub release check; null => never checked.</summary>
+    /// <summary>UTC of the last successful update check; null => never checked.</summary>
     public DateTime? LastUpdateCheckUtc { get; set; }
 
-    /// <summary>Latest release version string seen on GitHub, e.g. "0.3.1"; null => unknown.</summary>
+    /// <summary>Latest release version seen, e.g. "1.4.0"; null => unknown.</summary>
     public string? LatestVersionSeen { get; set; }
 
-    /// <summary>HTTP ETag of the last successful release fetch; sent as If-None-Match so an
-    /// unchanged release answers 304 (no body, not counted against the API rate limit).</summary>
-    public string? LatestEtag { get; set; }
+    /// <summary>Updates: "auto" downloads in the background and installs at the next start
+    /// (or on Exit), "ask" waits for the tray menu, "off" checks only from Settings.</summary>
+    public string UpdateMode { get; set; } = "auto";
+
+    /// <summary>Version "Skip this version" was used on: not offered until a newer one comes.</summary>
+    public string? SkippedUpdateVersion { get; set; }
+
+    /// <summary>A downloaded, verified update waiting to install: its version and SHA-256.</summary>
+    public string? PendingUpdateVersion { get; set; }
+    public string? PendingUpdateSha256 { get; set; }
+
+    /// <summary>The pending version an automatic install was already started for; if iPrtSc
+    /// starts again still older, that install failed and isn't retried on its own.</summary>
+    public string? UpdateInstallTried { get; set; }
 
     public string HotkeyDisplay => Display(HotkeyKey, HotkeyModifiers);
 
@@ -152,6 +163,10 @@ public class AppSettings
         RestoreSnippingToolWhenReleased = RestoreSnippingToolWhenReleased,
         LastUpdateCheckUtc = LastUpdateCheckUtc,
         LatestVersionSeen = LatestVersionSeen,
-        LatestEtag = LatestEtag
+        UpdateMode = UpdateMode,
+        SkippedUpdateVersion = SkippedUpdateVersion,
+        PendingUpdateVersion = PendingUpdateVersion,
+        PendingUpdateSha256 = PendingUpdateSha256,
+        UpdateInstallTried = UpdateInstallTried
     };
 }

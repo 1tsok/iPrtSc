@@ -28,5 +28,7 @@ project.lock.json
 
 # ── Misc ──────────────────────────────────────────────────────
 *.log
+# Signing keys (the update key lives in %USERPROFILE%\.iprtsc, never in the repo)
+*.pem
 Thumbs.db
 .DS_Store

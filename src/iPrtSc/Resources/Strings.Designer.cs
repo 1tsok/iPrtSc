@@ -569,4 +569,82 @@ public static class Strings
 
     /// <summary>{0} KB</summary>
     public static string Settings_Diag_SizeKb => Manager.GetString("Settings_Diag_SizeKb", Culture) ?? "Settings_Diag_SizeKb";
+
+    /// <summary>Update to v{0}</summary>
+    public static string Tray_Menu_UpdateNow => Manager.GetString("Tray_Menu_UpdateNow", Culture) ?? "Tray_Menu_UpdateNow";
+
+    /// <summary>Downloading update… {0}%</summary>
+    public static string Tray_Menu_UpdateDownloading => Manager.GetString("Tray_Menu_UpdateDownloading", Culture) ?? "Tray_Menu_UpdateDownloading";
+
+    /// <summary>Restart to update</summary>
+    public static string Tray_Menu_UpdateRestart => Manager.GetString("Tray_Menu_UpdateRestart", Culture) ?? "Tray_Menu_UpdateRestart";
+
+    /// <summary>Updating…</summary>
+    public static string Tray_Menu_UpdateInstalling => Manager.GetString("Tray_Menu_UpdateInstalling", Culture) ?? "Tray_Menu_UpdateInstalling";
+
+    /// <summary>What&apos;s new in v{0}</summary>
+    public static string Tray_Menu_UpdateWhatsNew => Manager.GetString("Tray_Menu_UpdateWhatsNew", Culture) ?? "Tray_Menu_UpdateWhatsNew";
+
+    /// <summary>Skip this version</summary>
+    public static string Tray_Menu_UpdateSkip => Manager.GetString("Tray_Menu_UpdateSkip", Culture) ?? "Tray_Menu_UpdateSkip";
+
+    /// <summary>iPrtSc v{0} - downloading update {1} ({2}%)</summary>
+    public static string Tray_TooltipUpdateDownloading => Manager.GetString("Tray_TooltipUpdateDownloading", Culture) ?? "Tray_TooltipUpdateDownloading";
+
+    /// <summary>iPrtSc v{0} - update {1} ready to install</summary>
+    public static string Tray_TooltipUpdateReady => Manager.GetString("Tray_TooltipUpdateReady", Culture) ?? "Tray_TooltipUpdateReady";
+
+    /// <summary>Version {0} is downloaded. It installs the next time iPrtSc starts, or now from the tray menu.</summary>
+    public static string Balloon_UpdateReady => Manager.GetString("Balloon_UpdateReady", Culture) ?? "Balloon_UpdateReady";
+
+    /// <summary>Couldn&apos;t download the update. Try again later.</summary>
+    public static string Balloon_UpdateFailed => Manager.GetString("Balloon_UpdateFailed", Culture) ?? "Balloon_UpdateFailed";
+
+    /// <summary>Finish the recording or capture first, then update from the tray menu.</summary>
+    public static string Balloon_UpdateBusy => Manager.GetString("Balloon_UpdateBusy", Culture) ?? "Balloon_UpdateBusy";
+
+    /// <summary>Updates</summary>
+    public static string Settings_Updates_Label => Manager.GetString("Settings_Updates_Label", Culture) ?? "Settings_Updates_Label";
+
+    /// <summary>Ask first</summary>
+    public static string Settings_Updates_Ask => Manager.GetString("Settings_Updates_Ask", Culture) ?? "Settings_Updates_Ask";
+
+    /// <summary>Automatically</summary>
+    public static string Settings_Updates_Auto => Manager.GetString("Settings_Updates_Auto", Culture) ?? "Settings_Updates_Auto";
+
+    /// <summary>Off</summary>
+    public static string Settings_Updates_Off => Manager.GetString("Settings_Updates_Off", Culture) ?? "Settings_Updates_Off";
+
+    /// <summary>Downloads new versions in the background and installs them the next time iPrtSc starts, or when you exit it.</summary>
+    public static string Settings_Updates_AutoHelp => Manager.GetString("Settings_Updates_AutoHelp", Culture) ?? "Settings_Updates_AutoHelp";
+
+    /// <summary>Shows a new version in the tray menu; it downloads and installs when you choose Update.</summary>
+    public static string Settings_Updates_AskHelp => Manager.GetString("Settings_Updates_AskHelp", Culture) ?? "Settings_Updates_AskHelp";
+
+    /// <summary>iPrtSc doesn&apos;t look for new versions on its own; use Check now.</summary>
+    public static string Settings_Updates_OffHelp => Manager.GetString("Settings_Updates_OffHelp", Culture) ?? "Settings_Updates_OffHelp";
+
+    /// <summary>Check now</summary>
+    public static string Settings_Updates_Check => Manager.GetString("Settings_Updates_Check", Culture) ?? "Settings_Updates_Check";
+
+    /// <summary>Checking for updates…</summary>
+    public static string Settings_Updates_Checking => Manager.GetString("Settings_Updates_Checking", Culture) ?? "Settings_Updates_Checking";
+
+    /// <summary>Version {0} is available.</summary>
+    public static string Settings_Updates_Available => Manager.GetString("Settings_Updates_Available", Culture) ?? "Settings_Updates_Available";
+
+    /// <summary>Downloading version {0}… {1}%</summary>
+    public static string Settings_Updates_Downloading => Manager.GetString("Settings_Updates_Downloading", Culture) ?? "Settings_Updates_Downloading";
+
+    /// <summary>Version {0} is downloaded and ready to install.</summary>
+    public static string Settings_Updates_Ready => Manager.GetString("Settings_Updates_Ready", Culture) ?? "Settings_Updates_Ready";
+
+    /// <summary>Version {0} is the latest · checked {1}</summary>
+    public static string Settings_Updates_UpToDate => Manager.GetString("Settings_Updates_UpToDate", Culture) ?? "Settings_Updates_UpToDate";
+
+    /// <summary>Couldn&apos;t check for updates. Try again later.</summary>
+    public static string Settings_Updates_Failed => Manager.GetString("Settings_Updates_Failed", Culture) ?? "Settings_Updates_Failed";
+
+    /// <summary>iPrtSc is updated to {0}. Click to see what&apos;s new.</summary>
+    public static string Balloon_Updated => Manager.GetString("Balloon_Updated", Culture) ?? "Balloon_Updated";
 }

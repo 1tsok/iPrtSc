@@ -54,9 +54,14 @@ public static class Localization
     {
         try
         {
-            using var key = Registry.LocalMachine.OpenSubKey(@"Software\iPrtSc");
-            var value = key?.GetValue("InstallLanguage") as string;
-            return IsSupported(value) ? value!.ToLowerInvariant() : null;
+            // Per-user setup writes HKCU; per-machine setups (1.3.x and older) wrote HKLM.
+            foreach (var root in new[] { Registry.CurrentUser, Registry.LocalMachine })
+            {
+                using var key = root.OpenSubKey(@"Software\iPrtSc");
+                var value = key?.GetValue("InstallLanguage") as string;
+                if (IsSupported(value)) return value!.ToLowerInvariant();
+            }
+            return null;
         }
         catch (Exception ex)
         {

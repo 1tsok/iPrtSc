@@ -552,6 +552,27 @@
                                 <CheckBox x:Name="AutoStartSwitch" Style="{StaticResource ToggleSwitch}" HorizontalAlignment="Right"/>
                             </Grid>
                         </Border>
+                        <!-- Updates: mode, Check now, and where things stand. -->
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Label}" Text="{x:Static res:Strings.Settings_Updates_Label}" Margin="0,0,0,6"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Background="{StaticResource Field}" CornerRadius="8" BorderBrush="{StaticResource Stroke}"
+                                            BorderThickness="1" Padding="3" HorizontalAlignment="Left">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton x:Name="UpdAsk" Style="{StaticResource Segment}" GroupName="upd" Content="{x:Static res:Strings.Settings_Updates_Ask}" Checked="OnUpdateModeChanged"/>
+                                            <RadioButton x:Name="UpdAuto" Style="{StaticResource Segment}" GroupName="upd" Content="{x:Static res:Strings.Settings_Updates_Auto}" Checked="OnUpdateModeChanged"/>
+                                            <RadioButton x:Name="UpdOff" Style="{StaticResource Segment}" GroupName="upd" Content="{x:Static res:Strings.Settings_Updates_Off}" Checked="OnUpdateModeChanged"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Button x:Name="CheckUpdatesButton" Style="{StaticResource FieldBtn}" Click="OnCheckUpdates"
+                                            Content="{x:Static res:Strings.Settings_Updates_Check}" MinWidth="130"
+                                            HorizontalContentAlignment="Center" Margin="10,0,0,0"/>
+                                </StackPanel>
+                                <TextBlock x:Name="UpdateModeHelp" Style="{StaticResource Sub}" Margin="2,8,0,0" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="UpdateStatusText" Style="{StaticResource Sub}" Margin="2,4,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
 
                     <!-- Language -->

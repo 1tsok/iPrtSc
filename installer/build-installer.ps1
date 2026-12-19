@@ -1,9 +1,16 @@
 # Builds the iPrtSc installer end-to-end.
 #   1. Publishes a self-contained win-x64 build (bundles the .NET 8 runtime).
 #   2. Compiles installer\iPrtSc.iss with Inno Setup into a Setup .exe.
+#   3. Writes installer\Output\latest.json, signed with the update key: installed copies
+#      read it to update themselves. Attach BOTH the Setup .exe and latest.json to the
+#      GitHub release (tag v<version>).
 #
-# Usage (from repo root):  .\installer\build-installer.ps1
-# Requires: .NET 8 SDK, and Inno Setup 6 (ISCC.exe on PATH or default install location).
+# Usage (from repo root):  .\installer\build-installer.ps1 [-Notes path\to\notes.md]
+# Requires: .NET 8 SDK, Inno Setup 6 (ISCC.exe on PATH or default install location), and
+# the update signing key: %USERPROFILE%\.iprtsc\update-signing-key.pem, or the path in
+# $env:IPRTSC_UPDATE_KEY. Without the key no latest.json is written (the installer still is).
+
+param([string]$Notes = "")
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -47,5 +54,19 @@ Write-Host "==> Compiling installer with $iscc ..." -ForegroundColor Cyan
 & $iscc "/DMyAppVersion=$version" "installer\iPrtSc.iss"
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed." }
 
-Write-Host "==> Done. Installer is in installer\Output\" -ForegroundColor Green
-Get-ChildItem installer\Output\*.exe | Select-Object Name, @{N='SizeMB';E={[math]::Round($_.Length/1MB,1)}}
+$setupName = "iPrtSc-Setup-$version.exe"
+$key = if ($env:IPRTSC_UPDATE_KEY) { $env:IPRTSC_UPDATE_KEY } else { Join-Path $env:USERPROFILE ".iprtsc\update-signing-key.pem" }
+if (Test-Path $key) {
+    Write-Host "==> Writing signed latest.json..." -ForegroundColor Cyan
+    $url = "https://github.com/1tsok/iPrtSc/releases/download/v$version/$setupName"
+    $signArgs = @("manifest", "installer\Output\$setupName", $version, $url, $key, "installer\Output\latest.json")
+    if ($Notes) { $signArgs += $Notes }
+    dotnet run --project tools\UpdateSigner -c Release -- @signArgs
+    if ($LASTEXITCODE -ne 0) { throw "Signing latest.json failed." }
+} else {
+    Write-Warning "No update signing key at ${key}: latest.json not written, so installed copies won't see this release as an update."
+}
+
+Write-Host "==> Done. Attach to the v$version release: installer\Output\$setupName and installer\Output\latest.json" -ForegroundColor Green
+Get-ChildItem installer\Output\$setupName, installer\Output\latest.json -ErrorAction SilentlyContinue |
+    Select-Object Name, @{N='SizeMB';E={[math]::Round($_.Length/1MB,1)}}
