@@ -53,9 +53,10 @@ public sealed class RecordingSession
             _monitor = monitor;
             _temp = Path.Combine(TempFolder, $"rec_{DateTime.Now:yyyyMMdd_HHmmss_fff}.mp4");
             bool sys = _settings.RecordSystemAudio, mic = _settings.RecordMicrophone;
+            int fps = ScreenRecorder.NormalizeFps(_settings.RecordFps);
             string temp = _temp;
             Logger.Log($"Recording prepare: picked {screenRegion}, recording {region} on monitor {monitor}, " +
-                       $"system audio={sys}, mic={mic}, countdown={_settings.RecordCountdownSeconds}s, " +
+                       $"{fps} fps, system audio={sys}, mic={mic}, countdown={_settings.RecordCountdownSeconds}s, " +
                        $"capture supported={ScreenRecorder.IsSupported()}");
 
             // Set up the GPU, encoder and sound devices off the UI thread: done on the UI thread,
@@ -65,7 +66,7 @@ public sealed class RecordingSession
             var prepare = Task.Run(async () =>
             {
                 _audio = new AudioCapture(sys, mic);
-                _recorder = new ScreenRecorder(temp, _audio);
+                _recorder = new ScreenRecorder(temp, _audio, fps);
                 await _recorder.PrepareAsync(screenRegion);
                 hasMic = AudioCapture.MicrophoneAvailable();
             });
@@ -153,9 +154,10 @@ public sealed class RecordingSession
             Ended?.Invoke();
             return;
         }
+        int fps = _recorder.Fps;
         _recorder.Dispose();
 
-        var trim = new TrimWindow(_temp, _region, _monitor, _settings, length);
+        var trim = new TrimWindow(_temp, _region, _monitor, _settings, length, fps);
         trim.Finished += (path, copied) =>
         {
             Saved?.Invoke(path, copied);

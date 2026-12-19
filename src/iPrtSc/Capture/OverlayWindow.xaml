@@ -124,11 +124,12 @@
         <Style x:Key="CtxMenu" TargetType="ContextMenu">
             <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="MinWidth" Value="200"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ContextMenu">
                         <Border Background="#F0202124" BorderBrush="#26FFFFFF" BorderThickness="1"
-                                CornerRadius="8" Padding="4" MinWidth="200">
+                                CornerRadius="8" Padding="4" MinWidth="{TemplateBinding MinWidth}">
                             <Border.Effect>
                                 <DropShadowEffect BlurRadius="20" ShadowDepth="3" Opacity="0.55" Color="Black"/>
                             </Border.Effect>
@@ -288,6 +289,18 @@
                             ToolTip="{x:Static res:Strings.Overlay_Rec_RatioTip}"/>
                     <Button x:Name="RecScreen" Style="{StaticResource RecChip}" Content="{x:Static res:Strings.Overlay_Rec_Screen}"
                             Click="OnRecScreen" ToolTip="{x:Static res:Strings.Overlay_Rec_ScreenTip}"/>
+                    <Border Style="{StaticResource VSep}"/>
+                    <!-- Frame rate: shows the current one, a click opens the list. -->
+                    <Button x:Name="RecFps" Style="{StaticResource RecChip}" Click="OnRecFps"
+                            ToolTip="{x:Static res:Strings.Overlay_Rec_FpsTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="RecFpsText" VerticalAlignment="Center"/>
+                            <Viewbox Width="10" Height="10" Margin="5,1,0,0" VerticalAlignment="Center"><Canvas Width="24" Height="24">
+                                <Path Stroke="#FFB0B0B5" StrokeThickness="2.5" StrokeLineJoin="Round" StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round" Data="M6 9 12 15 18 9"/>
+                            </Canvas></Viewbox>
+                        </StackPanel>
+                    </Button>
                     <Border Style="{StaticResource VSep}"/>
                     <Button Style="{StaticResource RecChip}" Background="#FFE24B4A" Foreground="White" Click="OnRecord"
                             ToolTip="{x:Static res:Strings.Overlay_Rec_StartTip}" Padding="9,0,11,0">

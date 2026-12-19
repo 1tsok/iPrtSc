@@ -258,6 +258,12 @@
                     <TextBlock x:Name="RangeText" DockPanel.Dock="Left" Foreground="#FFB0B0B5" FontSize="12"
                                Typography.NumeralAlignment="Tabular" VerticalAlignment="Center" Margin="10,0,0,0"/>
                     <StackPanel x:Name="Actions" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <!-- Size and frame rate of the file being saved. -->
+                        <Border x:Name="InfoChip" Background="#FF33343A" CornerRadius="5" Padding="7,2" Margin="0,0,8,0"
+                                VerticalAlignment="Center" ToolTip="{x:Static res:Strings.Overlay_Rec_FpsTip}">
+                            <TextBlock x:Name="InfoText" Foreground="#FFD0D0D5" FontSize="11.5"
+                                       Typography.NumeralAlignment="Tabular"/>
+                        </Border>
                         <TextBlock x:Name="BusyText" Foreground="#FFEDEDED" FontSize="12" VerticalAlignment="Center"
                                    Margin="0,0,8,0" Visibility="Collapsed"/>
                         <Button x:Name="CopyBtn" Style="{StaticResource Btn}" ToolTip="{x:Static res:Strings.Trim_Copy}" Click="OnCopy">

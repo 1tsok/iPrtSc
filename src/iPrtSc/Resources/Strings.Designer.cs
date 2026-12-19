@@ -495,6 +495,12 @@ public static class Strings
     /// <summary>Set the frame to this shape</summary>
     public static string Overlay_Rec_RatioTip => Manager.GetString("Overlay_Rec_RatioTip", Culture) ?? "Overlay_Rec_RatioTip";
 
+    /// <summary>{0} fps</summary>
+    public static string Overlay_Rec_Fps => Manager.GetString("Overlay_Rec_Fps", Culture) ?? "Overlay_Rec_Fps";
+
+    /// <summary>Frames per second</summary>
+    public static string Overlay_Rec_FpsTip => Manager.GetString("Overlay_Rec_FpsTip", Culture) ?? "Overlay_Rec_FpsTip";
+
     /// <summary>iPrtSc — recording {0}</summary>
     public static string Trim_WindowTitle => Manager.GetString("Trim_WindowTitle", Culture) ?? "Trim_WindowTitle";
 
