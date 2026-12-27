@@ -115,18 +115,19 @@ public sealed class ScreenRecorder : IDisposable
     /// <summary>Length of the video so far.</summary>
     public TimeSpan Elapsed => _clock.Elapsed;
 
-    /// <summary>Recording needs Windows 10 2004+ and a capture-capable GPU.</summary>
     private static int _warmed;
 
     /// <summary>
     /// Loads the GPU, encoder and sound code once in the background (called when the capture
-    /// overlay opens), so the first recording's countdown starts without a wait.
+    /// overlay is on screen, not before: it would compete with the overlay's first frame), so
+    /// the first recording's countdown starts without a wait.
     /// </summary>
     public static void WarmUp()
     {
-        if (Interlocked.Exchange(ref _warmed, 1) != 0 || !IsSupported()) return;
+        if (Interlocked.Exchange(ref _warmed, 1) != 0) return;
         _ = Task.Run(async () =>
         {
+            if (!IsSupported()) return;
             try
             {
                 using (var device = D3DInterop.CreateDevice())
@@ -218,11 +219,18 @@ public sealed class ScreenRecorder : IDisposable
         Logger.Log(sb.ToString());
     }
 
-    public static bool IsSupported()
+    /// <summary>
+    /// Recording needs Windows 10 2004+ and a capture-capable GPU. The first call loads the
+    /// large WinRT projection, which can take seconds from a cold disk, so it is made in the
+    /// background at startup; the answer is kept.
+    /// </summary>
+    public static bool IsSupported() => Supported.Value;
+
+    private static readonly Lazy<bool> Supported = new(() =>
     {
         try { return GraphicsCaptureSession.IsSupported(); }
         catch { return false; }
-    }
+    });
 
     /// <summary>
     /// The region actually recorded: <paramref name="screenRegion"/> clipped to the monitor

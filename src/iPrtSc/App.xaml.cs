@@ -85,6 +85,10 @@ public partial class App : Application
             _updateTimer.Tick += (_, _) => _ = _updates.CheckAsync();
             _updateTimer.Start();
             Task.Run(() => HistoryService.Prune(_settings.HistoryRetentionDays));
+            // Load the recording support now, so neither the first capture nor the tray menu waits for it.
+            Task.Run(Recording.ScreenRecorder.IsSupported);
+            // Same for the overlay itself, once startup has settled (it needs the UI thread).
+            Dispatcher.InvokeAsync(PrepareOverlay, DispatcherPriority.ApplicationIdle);
             Logger.Log("Startup complete.");
         }
         catch (Exception ex)
@@ -535,6 +539,13 @@ public partial class App : Application
         await session.StartAsync(region);
     }
 
+    private void PrepareOverlay()
+    {
+        if (_overlay != null) return;   // a capture got there first
+        try { OverlayWindow.Prepare(_settings); }
+        catch (Exception ex) { Logger.Log("PrepareOverlay", ex); }
+    }
+
     private void BeginCapture(bool quickCopy = false, bool record = false, bool quickRecord = false)
     {
         // While recording, the capture hotkey (or a tray click) stops and saves instead.
@@ -562,7 +573,8 @@ public partial class App : Application
             _overlay.TextCopied += _ =>
                 _tray.ShowBalloonTip(2000, "iPrtSc", Strings.Balloon_TextCopied, Forms.ToolTipIcon.Info);
             _overlay.RecordRequested += StartRecording;
-            Recording.ScreenRecorder.WarmUp();   // once per run, in the background
+            // Once per run, in the background, and only after the overlay has been drawn.
+            _overlay.ContentRendered += (_, _) => Recording.ScreenRecorder.WarmUp();
             _overlay.Closed += (_, _) =>
             {
                 cap.bmp.Dispose();
