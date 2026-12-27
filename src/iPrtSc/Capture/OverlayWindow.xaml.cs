@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -122,15 +123,45 @@ public partial class OverlayWindow : Window
         _scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
         Root.PreviewMouseDown += OnRootPreviewDown;
         UpdateDim(Rect.Empty);
+        BuildPanels();
+        ToolSelect.IsChecked = true;
+        UpdateUndoRedo();
+        _ = HideRecordIfUnsupportedAsync();
+        Activate();
+        Focus();
+    }
+
+    private void BuildPanels()
+    {
         BuildColorSwatches();
         UpdateShapesIcon();
         BuildStampPalette();
         BuildHandles();
-        ToolSelect.IsChecked = true;
-        UpdateUndoRedo();
-        if (!Recording.ScreenRecorder.IsSupported()) RecordGroup.Visibility = Visibility.Collapsed;
-        Activate();
-        Focus();
+    }
+
+    /// <summary>
+    /// Builds and lays out an overlay that is never shown, so its code, XAML, fonts and styles
+    /// are already loaded when the first capture opens the real one. Runs on the UI thread.
+    /// </summary>
+    public static void Prepare(AppSettings settings)
+    {
+        using var bmp = new Drawing.Bitmap(1, 1);
+        var w = new OverlayWindow(bmp, ScreenCapture.ToBitmapSource(bmp), new Drawing.Rectangle(0, 0, 1, 1), settings);
+        try
+        {
+            w.BuildPanels();
+            w.ToolPanel.Visibility = Visibility.Visible;
+            var size = new Size(1920, 1080);
+            w.Root.Measure(size);
+            w.Root.Arrange(new Rect(size));
+        }
+        finally { w.Close(); }
+    }
+
+    /// <summary>Off the UI thread: the first check may be slow and must not hold up the overlay.</summary>
+    private async Task HideRecordIfUnsupportedAsync()
+    {
+        if (!await Task.Run(Recording.ScreenRecorder.IsSupported)) RecordGroup.Visibility = Visibility.Collapsed;
     }
 
     // ===== Mouse =====
